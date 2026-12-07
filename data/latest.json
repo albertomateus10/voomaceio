@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-07T16:37:18.826Z",
+  "checkedAt": "2026-12-07T17:47:21.309Z",
   "roundTrip": {
     "label": "Ida + Volta Juntos (09/03/2027 → 25/03/2027)",
     "source": "booking_url",
@@ -19,28 +19,12 @@
     "source": "booking_url",
     "bookingUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL",
     "valid": true,
-    "lowestPriceBrl": 803,
+    "lowestPriceBrl": 823,
     "golDirectPriceBrl": 823,
     "bookingOptions": [
       {
         "provider": "Gol (Companhia aérea)",
         "price": 823
-      },
-      {
-        "provider": "maxmilhas",
-        "price": 803
-      },
-      {
-        "provider": "Decolar",
-        "price": 896
-      },
-      {
-        "provider": "OurTrip",
-        "price": 818
-      },
-      {
-        "provider": "Trip.com",
-        "price": 967
       }
     ]
   },
@@ -58,9 +42,85 @@
       }
     ]
   },
-  "separateTotalBrl": 1804,
+  "separateTotalBrl": 1824,
   "separateGolBrl": 1824,
-  "bestTotalBrl": 1804,
-  "bestMode": "Passagens separadas (Só Ida + Só Volta)",
-  "historyCount": 4
+  "googleBestTotalBrl": 1824,
+  "bestTotalBrl": 1758,
+  "bestMode": "Kayak — Ida + Volta juntos",
+  "bestSiteId": "kayak",
+  "bestSiteName": "Kayak",
+  "bestUrl": "https://www.kayak.com.br/flights/POA-MCZ/2027-03-09/2027-03-25?fs=airlines%3DG3%3Btakeoff%3D0530,0600__1730,1800&sort=price_a",
+  "sites": {
+    "google": {
+      "id": "google",
+      "name": "Google Voos",
+      "available": true,
+      "roundTripBrl": 1824,
+      "outboundBrl": 823,
+      "returnBrl": 1001,
+      "bestTotalBrl": 1824,
+      "bestLabel": "Ida + Volta juntos",
+      "url": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&hl=pt-BR&gl=BR&curr=BRL",
+      "outboundUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL",
+      "returnUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTI1IiAKA01DWhIKMjAyNy0wMy0yNRoDR0lHKgJHMzIEMjA3OSIgCgNHSUcSCjIwMjctMDMtMjUaA1BPQSoCRzMyBDIwOTIyAkczagcIARIDTUNacgcIARIDUE9BQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL",
+      "note": "Google Voos (voos já selecionados)"
+    },
+    "kayak": {
+      "id": "kayak",
+      "name": "Kayak",
+      "available": true,
+      "roundTripBrl": 1758,
+      "outboundBrl": 796,
+      "returnBrl": 999,
+      "bestTotalBrl": 1758,
+      "bestLabel": "Ida + Volta juntos",
+      "url": "https://www.kayak.com.br/flights/POA-MCZ/2027-03-09/2027-03-25?fs=airlines%3DG3%3Btakeoff%3D0530,0600__1730,1800&sort=price_a",
+      "outboundUrl": "https://www.kayak.com.br/flights/POA-MCZ/2027-03-09?fs=airlines%3DG3%3Btakeoff%3D0530,0600&sort=price_a",
+      "returnUrl": "https://www.kayak.com.br/flights/MCZ-POA/2027-03-25?fs=airlines%3DG3%3Btakeoff%3D1730,1800&sort=price_a",
+      "note": "Consulta direta no Kayak (pré-filtrado GOL)"
+    },
+    "voegol": {
+      "id": "voegol",
+      "name": "VoeGOL",
+      "available": true,
+      "roundTripBrl": 1824,
+      "outboundBrl": 823,
+      "returnBrl": 1079,
+      "bestTotalBrl": 1824,
+      "bestLabel": "Ida + Volta juntos",
+      "url": "https://b2c.voegol.com.br/compra/busca-parceiros?pv=br&tipo=DF&de=POA&para=MCZ&ida=09-03-2027&volta=25-03-2027&ADT=1&ADL=0&CHD=0&INF=0&voebiz=0",
+      "outboundUrl": "https://b2c.voegol.com.br/compra/busca-parceiros?pv=br&tipo=SO&de=POA&para=MCZ&ida=09-03-2027&ADT=1&ADL=0&CHD=0&INF=0&voebiz=0",
+      "returnUrl": "https://b2c.voegol.com.br/compra/busca-parceiros?pv=br&tipo=SO&de=MCZ&para=POA&ida=25-03-2027&ADT=1&ADL=0&CHD=0&INF=0&voebiz=0",
+      "note": "Site oficial b2c.voegol.com.br (+ tarifa direta GOL)"
+    },
+    "decolar": {
+      "id": "decolar",
+      "name": "Decolar",
+      "available": false,
+      "roundTripBrl": null,
+      "outboundBrl": null,
+      "returnBrl": null,
+      "bestTotalBrl": null,
+      "bestLabel": null,
+      "url": "https://www.decolar.com/shop/flights/results/roundtrip/POA/MCZ/2027-03-09/2027-03-25/1/0/0",
+      "outboundUrl": "https://www.decolar.com/shop/flights/results/oneway/POA/MCZ/2027-03-09/1/0/0",
+      "returnUrl": "https://www.decolar.com/shop/flights/results/oneway/MCZ/POA/2027-03-25/1/0/0",
+      "note": "Site com proteção WAF (abra pelo link direto)"
+    },
+    "vaidepromo": {
+      "id": "vaidepromo",
+      "name": "Vai de Promo",
+      "available": false,
+      "roundTripBrl": null,
+      "outboundBrl": null,
+      "returnBrl": null,
+      "bestTotalBrl": null,
+      "bestLabel": null,
+      "url": "https://www.vaidepromo.com.br/passagens-aereas/",
+      "outboundUrl": "https://www.vaidepromo.com.br/passagens-aereas/",
+      "returnUrl": "https://www.vaidepromo.com.br/passagens-aereas/",
+      "note": "Consulta manual no site (1 clique)"
+    }
+  },
+  "historyCount": 6
 }

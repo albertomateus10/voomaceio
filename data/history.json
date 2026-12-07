@@ -46,5 +46,49 @@
     "separateTotalBrl": 1804,
     "bestTotalBrl": 1804,
     "bestMode": "Passagens separadas (Só Ida + Só Volta)"
+  },
+  {
+    "checkedAt": "2026-12-07T17:43:51.818Z",
+    "hourBr": 14,
+    "slot30Br": "14:30",
+    "roundTripBrl": 1824,
+    "roundTripGolBrl": 1824,
+    "outboundBrl": 823,
+    "outboundGolBrl": 823,
+    "returnBrl": 995,
+    "returnGolBrl": 1001,
+    "separateTotalBrl": 1818,
+    "bestTotalBrl": 1758,
+    "bestMode": "Kayak — Ida + Volta juntos",
+    "bestSiteId": "kayak",
+    "siteTotals": {
+      "google": 1818,
+      "kayak": 1758,
+      "voegol": 1824,
+      "decolar": null,
+      "vaidepromo": null
+    }
+  },
+  {
+    "checkedAt": "2026-12-07T17:47:21.309Z",
+    "hourBr": 14,
+    "slot30Br": "14:30",
+    "roundTripBrl": 1824,
+    "roundTripGolBrl": 1824,
+    "outboundBrl": 823,
+    "outboundGolBrl": 823,
+    "returnBrl": 1001,
+    "returnGolBrl": 1001,
+    "separateTotalBrl": 1824,
+    "bestTotalBrl": 1758,
+    "bestMode": "Kayak — Ida + Volta juntos",
+    "bestSiteId": "kayak",
+    "siteTotals": {
+      "google": 1824,
+      "kayak": 1758,
+      "voegol": 1824,
+      "decolar": null,
+      "vaidepromo": null
+    }
   }
 ]

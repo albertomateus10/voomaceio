@@ -95,10 +95,25 @@ export function evaluatePriceDrop(snapshot, history, config, options = {}) {
 }
 
 function buildAlertMessage(snapshot, evaluation, config) {
-  const bestUrl =
-    snapshot.roundTrip.lowestPriceBrl <= snapshot.separateTotalBrl
-      ? snapshot.roundTrip.bookingUrl
-      : snapshot.roundTrip.bookingUrl;
+  const bestUrl = snapshot.bestUrl || snapshot.roundTrip.bookingUrl;
+
+  const siteList = snapshot.sites
+    ? Object.values(snapshot.sites)
+        .filter((s) => s.available && typeof s.bestTotalBrl === 'number')
+        .sort((a, b) => a.bestTotalBrl - b.bestTotalBrl)
+    : [];
+  const siteMarkdown = siteList.length
+    ? [
+        '### Preços por Site',
+        ...siteList.map(
+          (s) => `- **${s.name}:** ${formatBrl(s.bestTotalBrl)} (${s.bestLabel}) — [abrir](${s.url})`
+        ),
+        '',
+      ]
+    : [];
+  const sitePlain = siteList.length
+    ? ['', 'Preços por site:', ...siteList.map((s) => `• ${s.name}: ${formatBrl(s.bestTotalBrl)} (${s.bestLabel})`)]
+    : [];
 
   const headline = evaluation.isForced && evaluation.reasons.length === 1 && evaluation.reasons[0].startsWith('Teste manual')
     ? `🔔 Teste de Alerta: GOL POA ↔ MCZ por ${formatBrl(snapshot.bestTotalBrl)}`
@@ -117,6 +132,7 @@ function buildAlertMessage(snapshot, evaluation, config) {
     `- **Soma separados:** ${formatBrl(snapshot.separateTotalBrl)}`,
     `- **Melhor opção agora:** ${snapshot.bestMode} (**${formatBrl(snapshot.bestTotalBrl)}**)`,
     '',
+    ...siteMarkdown,
     '### Abrir Voos Já Selecionados (1 clique)',
     `- [✈️ Abrir Ida + Volta Já Selecionados no Google Flights](${snapshot.roundTrip.bookingUrl})`,
     `- [🛫 Abrir Só Ida (09/03 05:45→12:10)](${snapshot.outbound.bookingUrl})`,
@@ -134,6 +150,7 @@ function buildAlertMessage(snapshot, evaluation, config) {
     `Só Ida (09/03 05:45→12:10): ${formatBrl(snapshot.outbound.lowestPriceBrl)}`,
     `Só Volta (25/03 17:50→23:45): ${formatBrl(snapshot.returnFlight.lowestPriceBrl)}`,
     `Melhor opção: ${snapshot.bestMode} (${formatBrl(snapshot.bestTotalBrl)})`,
+    ...sitePlain,
     '',
     `Abrir voos selecionados: ${bestUrl}`,
   ].join('\n');

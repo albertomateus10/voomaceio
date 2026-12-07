@@ -180,6 +180,15 @@ export async function saveDataFiles(rootDir, snapshot, history) {
     separateTotalBrl: snapshot.separateTotalBrl,
     bestTotalBrl: snapshot.bestTotalBrl,
     bestMode: snapshot.bestMode,
+    bestSiteId: snapshot.bestSiteId || 'google',
+    siteTotals: snapshot.sites
+      ? Object.fromEntries(
+          Object.values(snapshot.sites).map((s) => [
+            s.id,
+            s.available && typeof s.bestTotalBrl === 'number' ? s.bestTotalBrl : null,
+          ])
+        )
+      : null,
   };
 
   const updatedHistory = [...history, entry].slice(-5000);
@@ -236,6 +245,8 @@ function buildStatusMarkdown(snapshot, history, config) {
     `| **Ida + Volta juntos** | 09/03 (05:45→12:10) + 25/03 (17:50→23:45) | **${fmtBrl(snapshot.roundTrip.lowestPriceBrl)}** | ${fmtBrl(snapshot.roundTrip.golDirectPriceBrl)} | ${fmtBrl(minRoundTrip)} | Melhor total: ${fmtBrl(minBestTotal)} |`,
     `| **Só Ida (POA → MCZ)** | Ter 09/03/2027 · 05:45–12:10 (G3 1241 / G3 1668) | **${fmtBrl(snapshot.outbound.lowestPriceBrl)}** | ${fmtBrl(snapshot.outbound.golDirectPriceBrl)} | ${fmtBrl(minOutbound)} | ${outDiffText} |`,
     `| **Só Volta (MCZ → POA)** | Qui 25/03/2027 · 17:50–23:45 (G3 2079 / G3 2092) | **${fmtBrl(snapshot.returnFlight.lowestPriceBrl)}** | ${fmtBrl(snapshot.returnFlight.golDirectPriceBrl)} | ${fmtBrl(minReturn)} | Soma separada: ${fmtBrl(snapshot.separateTotalBrl)} |`,
+    '',
+    buildSitesMarkdown(snapshot),
     '<!-- STATUS_VOOS_FIM -->',
   ].join('\n');
 }
@@ -528,6 +539,97 @@ function buildTimeOfDaySection(analysis) {
     </div>`;
 }
 
+function sortedSites(snapshot) {
+  if (!snapshot.sites) return [];
+  const hasPrice = (s) => s.available && typeof s.bestTotalBrl === 'number';
+  return Object.values(snapshot.sites).sort((a, b) => {
+    if (hasPrice(a) && hasPrice(b)) return a.bestTotalBrl - b.bestTotalBrl;
+    if (hasPrice(a)) return -1;
+    if (hasPrice(b)) return 1;
+    return 0;
+  });
+}
+
+function buildSitesMarkdown(snapshot) {
+  const sites = sortedSites(snapshot);
+  if (sites.length === 0) return '';
+  const hasPrice = (s) => s.available && typeof s.bestTotalBrl === 'number';
+  const rows = sites.map((s, i) => {
+    const trophy = i === 0 && hasPrice(s) ? '🏆 ' : '';
+    return `| ${trophy}**${s.name}** | ${fmtBrl(s.roundTripBrl)} | ${fmtBrl(s.outboundBrl)} | ${fmtBrl(s.returnBrl)} | **${fmtBrl(s.bestTotalBrl)}** | ${s.note} | [Abrir](${s.url}) |`;
+  });
+  return [
+    '### Comparativo nos Sites (Google Voos · Kayak · VoeGOL · Decolar · Vai de Promo)',
+    '',
+    '| Site | Ida + Volta | Só Ida (09/03) | Só Volta (25/03) | Melhor Total | Fonte / Status | Link |',
+    '|---|---:|---:|---:|---:|---|---|',
+    ...rows,
+  ].join('\n');
+}
+
+function buildSitesWhatsappLines(snapshot) {
+  const sites = sortedSites(snapshot);
+  if (sites.length === 0) return [];
+  return [
+    '',
+    '🌐 *Comparativo por site (melhor total):*',
+    ...sites.map((s) => `• ${s.name}: ${fmtBrl(s.bestTotalBrl)}${s.bestLabel ? ` (${s.bestLabel})` : ''}`),
+  ];
+}
+
+function buildSitesSection(snapshot) {
+  const sites = sortedSites(snapshot);
+  if (sites.length === 0) return '';
+  const hasPrice = (s) => s.available && typeof s.bestTotalBrl === 'number';
+  const rows = sites
+    .map((s, i) => {
+      const winner = i === 0 && hasPrice(s);
+      const links = [
+        `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">Ida+Volta ↗</a>`,
+        s.outboundUrl && s.outboundUrl !== s.url
+          ? `<a href="${escapeHtml(s.outboundUrl)}" target="_blank" rel="noopener">Ida ↗</a>`
+          : '',
+        s.returnUrl && s.returnUrl !== s.url
+          ? `<a href="${escapeHtml(s.returnUrl)}" target="_blank" rel="noopener">Volta ↗</a>`
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return `
+        <tr class="${winner ? 'site-winner' : ''}">
+          <td><strong>${escapeHtml(s.name)}</strong> ${winner ? '<span class="win-pill">🏆 Mais barato agora</span>' : ''}</td>
+          <td>${escapeHtml(fmtBrl(s.roundTripBrl))}</td>
+          <td>${escapeHtml(fmtBrl(s.outboundBrl))}</td>
+          <td>${escapeHtml(fmtBrl(s.returnBrl))}</td>
+          <td><strong>${escapeHtml(fmtBrl(s.bestTotalBrl))}</strong>${s.bestLabel ? `<div class="site-note">${escapeHtml(s.bestLabel)}</div>` : ''}</td>
+          <td class="site-note-cell">${escapeHtml(s.note || '')}</td>
+          <td class="site-links">${links}</td>
+        </tr>`;
+    })
+    .join('');
+
+  return `
+    <div class="panel">
+      <h2 style="margin-top:0;">🌐 Comparativo nos Sites (Google Voos · Kayak · VoeGOL · Decolar · Vai de Promo)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Site</th>
+            <th>Ida + Volta</th>
+            <th>Só Ida (09/03)</th>
+            <th>Só Volta (25/03)</th>
+            <th>Melhor Total</th>
+            <th>Fonte / Status</th>
+            <th>Abrir</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table>
+    </div>`;
+}
+
 export async function writeDashboardHtml(rootDir, snapshot, history, config) {
   const docsDir = path.join(rootDir, 'docs');
   await fs.mkdir(docsDir, { recursive: true });
@@ -572,7 +674,8 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
     `🏆 *Melhor combinação agora:* ${snapshot.bestMode} (${fmtBrl(snapshot.bestTotalBrl)})`,
     ``,
     `🔗 *Abrir os dois voos já selecionados:*`,
-    snapshot.roundTrip.bookingUrl,
+    snapshot.bestUrl || snapshot.roundTrip.bookingUrl,
+    ...buildSitesWhatsappLines(snapshot),
   ].join('\n');
 
   const html = `<!DOCTYPE html>
@@ -856,6 +959,11 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
       border-color: var(--blue);
       color: var(--blue);
     }
+    .site-winner td { background: rgba(34, 197, 94, 0.08); }
+    .site-note { font-size: 0.74rem; color: var(--muted); font-weight: 400; }
+    .site-note-cell { white-space: normal; min-width: 180px; font-size: 0.8rem; color: #cbd5e1; }
+    .site-links { white-space: normal; font-size: 0.82rem; }
+    .site-links a { color: var(--blue); text-decoration: none; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -905,6 +1013,8 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
         <div class="meta">Direto GOL: ${escapeHtml(fmtBrl(snapshot.returnFlight.golDirectPriceBrl))} · Mín: ${escapeHtml(fmtBrl(minRet))}</div>
       </div>
     </div>
+
+    ${buildSitesSection(snapshot)}
 
     <div class="flights">
       ${renderFlightTimelineCard('🛫', config.outbound, snapshot.outbound, 'Só Ida')}
@@ -1034,6 +1144,8 @@ export async function writeGitHubSummary(snapshot, evaluation, history = []) {
     '',
     `**Melhor opção agora:** ${snapshot.bestMode} (**${fmtBrl(snapshot.bestTotalBrl)}**)`,
     bestTimeLine,
+    '',
+    buildSitesMarkdown(snapshot),
     '',
     evaluation.shouldAlert
       ? `🚨 **Alerta disparado:** ${evaluation.reasons.join(' | ')}`

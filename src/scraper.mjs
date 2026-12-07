@@ -1,4 +1,32 @@
 import { createCleanContext, dismissConsentIfNeeded, launchBrowser } from './browser.mjs';
+import { collectAllSitePrices } from './providers.mjs';
+
+/**
+ * Expande "Mais X opções de reserva" no Google Voos para capturar todas as agências parceiras.
+ */
+async function countBookingOptions(page) {
+  return page
+    .evaluate(() => ((document.body?.innerText || '').match(/Reserve com/gi) || []).length)
+    .catch(() => 0);
+}
+
+async function expandBookingOptions(page) {
+  // As agências parceiras carregam de forma assíncrona: aguarda a lista estabilizar (máx. ~7s)
+  let previous = -1;
+  for (let i = 0; i < 7; i++) {
+    const current = await countBookingOptions(page);
+    if (current === previous && current > 1) break;
+    previous = current;
+    await page.waitForTimeout(1000);
+  }
+
+  await page
+    .getByText(/Mais \d+ opç/i)
+    .first()
+    .click({ timeout: 2000 })
+    .catch(() => {});
+  await page.waitForTimeout(1000);
+}
 
 /**
  * Converte string de preço BRL (ex: "R$\u00a01.824") em número inteiro (1824).
@@ -136,6 +164,7 @@ async function checkFlightTarget(context, { label, bookingUrl, searchQuery, expe
       )
       .catch(() => {});
     await page.waitForTimeout(2500);
+    await expandBookingOptions(page);
 
     const bodyText = await page.evaluate(() => document.body.innerText || '');
     const parsed = parseBookingPageText(bodyText, expectedFlights);
@@ -167,6 +196,7 @@ async function checkFlightTarget(context, { label, bookingUrl, searchQuery, expe
       )
       .catch(() => {});
     await page.waitForTimeout(2000);
+    await expandBookingOptions(page);
 
     const fallbackText = await page.evaluate(() => document.body.innerText || '');
     const fallbackParsed = parseBookingPageText(fallbackText, expectedFlights);
@@ -214,11 +244,40 @@ async function runSingleAttempt(config) {
 
       const separateTotalBrl = outbound.lowestPriceBrl + returnFlight.lowestPriceBrl;
       const separateGolBrl = outbound.golDirectPriceBrl + returnFlight.golDirectPriceBrl;
-      const bestTotalBrl = Math.min(roundTrip.lowestPriceBrl, separateTotalBrl);
-      const bestMode =
+      const googleBestTotalBrl = Math.min(roundTrip.lowestPriceBrl, separateTotalBrl);
+      const googleBestMode =
         roundTrip.lowestPriceBrl <= separateTotalBrl
           ? 'Ida + Volta juntos'
           : 'Passagens separadas (Só Ida + Só Volta)';
+
+      const baseSnapshot = { roundTrip, outbound, returnFlight };
+
+      // Consulta os demais sites (Kayak, VoeGOL, Decolar, Vai de Promo).
+      // Falha em um site nunca derruba o monitor.
+      let sites = null;
+      try {
+        sites = await collectAllSitePrices(context, config, baseSnapshot);
+      } catch (err) {
+        console.warn(`Falha ao consultar sites adicionais: ${err.message}`);
+      }
+
+      let bestTotalBrl = googleBestTotalBrl;
+      let bestMode = googleBestMode;
+      let bestSiteId = 'google';
+      let bestSiteName = 'Google Voos';
+      let bestUrl = roundTrip.bookingUrl;
+
+      if (sites) {
+        for (const site of Object.values(sites)) {
+          if (site.available && typeof site.bestTotalBrl === 'number' && site.bestTotalBrl < bestTotalBrl) {
+            bestTotalBrl = site.bestTotalBrl;
+            bestSiteId = site.id;
+            bestSiteName = site.name;
+            bestMode = `${site.name} — ${site.bestLabel}`;
+            bestUrl = site.url;
+          }
+        }
+      }
 
       return {
         checkedAt: new Date().toISOString(),
@@ -227,8 +286,13 @@ async function runSingleAttempt(config) {
         returnFlight,
         separateTotalBrl,
         separateGolBrl,
+        googleBestTotalBrl,
         bestTotalBrl,
         bestMode,
+        bestSiteId,
+        bestSiteName,
+        bestUrl,
+        sites,
       };
     } finally {
       await context.close().catch(() => {});

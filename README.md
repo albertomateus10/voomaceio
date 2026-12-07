@@ -8,8 +8,8 @@ Monitor automático para os dois voos fixos da **GOL (Econômica, 1 adulto)** co
 ---
 
 <!-- STATUS_VOOS_INICIO -->
-> **Última verificação:** 07/12/2026, 15:10 (horário de Brasília) · **Melhor opção agora:** Ida + Volta juntos (**R$ 1.824**)
-> ⏰ **Melhor horário do dia até agora (Brasília):** **14:30 – 14:59** (**R$ 1.758**) · Turno mais barato: **☀️ Tarde (12h–17h)** · Total de coletas (30 em 30 min): **7**
+> **Última verificação:** 07/12/2026, 15:23 (horário de Brasília) · **Melhor opção agora:** Ida + Volta juntos (**R$ 1.824**)
+> ⏰ **Melhor horário do dia até agora (Brasília):** **14:30 – 14:59** (**R$ 1.758**) · Turno mais barato: **☀️ Tarde (12h–17h)** · Total de coletas (30 em 30 min): **8**
 
 ### Links Diretos (Voos Já Selecionados — 1 Clique)
 

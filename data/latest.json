@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-07T18:10:17.381Z",
+  "checkedAt": "2026-12-07T18:23:48.873Z",
   "roundTrip": {
     "label": "Ida + Volta Juntos (09/03/2027 → 25/03/2027)",
     "source": "booking_url",
@@ -122,5 +122,5 @@
       "note": "Consulta manual no site (1 clique)"
     }
   },
-  "historyCount": 7
+  "historyCount": 8
 }

@@ -676,6 +676,14 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
     ...buildSitesWhatsappLines(snapshot),
   ].join('\n');
 
+  const runWorkflowUrl = `https://github.com/${config.repo || 'albertomateus10/voomaceio'}/actions/workflows/${config.workflowFile || 'monitorar-voos.yml'}`;
+  const manualSites = [
+    { name: 'Google Voos', url: snapshot.roundTrip.bookingUrl },
+    ...Object.entries(config.sites || {})
+      .filter(([id]) => id !== 'google')
+      .map(([, s]) => ({ name: s.name, url: s.roundTripUrl })),
+  ];
+
   const html = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -957,6 +965,17 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
       border-color: var(--blue);
       color: var(--blue);
     }
+    .btn.run { background: #8b5cf6; color: #fff; }
+    .btn.manual { background: #0ea5e9; color: #fff; }
+    .run-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px dashed rgba(139, 92, 246, 0.4);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin: -8px 0 20px;
+    }
     .site-winner td { background: rgba(34, 197, 94, 0.08); }
     .site-note { font-size: 0.74rem; color: var(--muted); font-weight: 400; }
     .site-note-cell { white-space: normal; min-width: 180px; font-size: 0.8rem; color: #cbd5e1; }
@@ -987,6 +1006,15 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
       <button class="btn whatsapp" id="copyWhatsappBtn" type="button">
         📲 Copiar Resumo para WhatsApp
       </button>
+      <a class="btn run" href="${escapeHtml(runWorkflowUrl)}" target="_blank" rel="noopener">
+        ▶️ Executar Busca Agora
+      </a>
+      <button class="btn manual" id="openAllSitesBtn" type="button">
+        🔎 Abrir os ${manualSites.length} Sites (consulta manual)
+      </button>
+    </div>
+    <div class="run-hint" id="runHint">
+      ▶️ <strong>Executar Busca Agora</strong> abre a página do robô no GitHub: toque em <strong>Run workflow</strong> (botão verde) e em ~2 minutos esta página é atualizada com os preços novos. Exige estar logado no GitHub como dono do repositório.
     </div>
 
     <div class="cards">
@@ -1111,6 +1139,23 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
       btnPrice.addEventListener('click', function () { sortRows('price'); });
       btnTime.addEventListener('click', function () { sortRows('time'); });
       sortRows('price');
+    })();
+    (function () {
+      var btn = document.getElementById('openAllSitesBtn');
+      var hint = document.getElementById('runHint');
+      var sites = ${JSON.stringify(manualSites)};
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var blocked = 0;
+        sites.forEach(function (s) {
+          var w = window.open(s.url, '_blank', 'noopener');
+          if (!w) blocked++;
+        });
+        if (blocked > 0 && hint) {
+          hint.style.borderColor = '#f59e0b';
+          hint.innerHTML = '⚠️ Seu navegador bloqueou ' + blocked + ' aba(s). Permita pop-ups para esta página e clique de novo, ou use os links da tabela <strong>Comparativo nos Sites</strong>.';
+        }
+      });
     })();
   </script>
 </body>

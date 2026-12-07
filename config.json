@@ -1,6 +1,8 @@
 {
   "title": "Monitor de Voos GOL — Porto Alegre (POA) ↔ Maceió (MCZ)",
   "currency": "BRL",
+  "repo": "albertomateus10/voomaceio",
+  "workflowFile": "monitorar-voos.yml",
   "passengers": {
     "adults": 1,
     "cabin": "Econômica"

@@ -50,6 +50,7 @@ Monitor automático para os dois voos fixos da **GOL (Econômica, 1 adulto)** co
    - Se aparecer um botão verde pedindo para habilitar workflows, clique nele.
    - O monitor passa a rodar **sozinho de 30 em 30 minutos** (`cron: '*/30 * * * *'`, 48 coletas por dia) e você também pode clicar em **Run workflow** a qualquer momento na aba **Actions** para consultar na hora.
    - A cada consulta, ele compara automaticamente os preços por **horário do dia (Horário de Brasília)** — mostrando em qual turno, hora e janela de 30 minutos os voos ficaram mais baratos.
+   - No painel HTML há o botão **▶️ Executar Busca Agora** (abre o workflow no GitHub; basta tocar em **Run workflow**) e o botão **🔎 Abrir os 5 Sites** para conferir manualmente em cada site.
 3. **Como ver os voos sem selecionar nada:**
    - **No próprio `README.md`** (acima): os 3 links diretos já abrem o Google Voos com o(s) voo(s) selecionado(s).
    - **Na aba Actions → última execução:** o resumo da execução mostra a tabela com preços atuais e os links diretos.

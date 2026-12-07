@@ -625,6 +625,7 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
 </html>`;
 
   await fs.writeFile(path.join(docsDir, 'index.html'), html, 'utf8');
+  await fs.writeFile(path.join(rootDir, 'index.html'), html, 'utf8');
   await fs.writeFile(path.join(rootDir, 'voos-maceio.html'), html, 'utf8');
 }
 

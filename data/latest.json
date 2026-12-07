@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-07T16:26:03.623Z",
+  "checkedAt": "2026-12-07T16:37:18.826Z",
   "roundTrip": {
     "label": "Ida + Volta Juntos (09/03/2027 → 25/03/2027)",
-    "source": "search_fallback",
+    "source": "booking_url",
     "bookingUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&hl=pt-BR&gl=BR&curr=BRL",
     "valid": true,
     "lowestPriceBrl": 1824,
@@ -40,7 +40,7 @@
       },
       {
         "provider": "Trip.com",
-        "price": 966
+        "price": 967
       }
     ]
   },
@@ -62,5 +62,5 @@
   "separateGolBrl": 1824,
   "bestTotalBrl": 1804,
   "bestMode": "Passagens separadas (Só Ida + Só Volta)",
-  "historyCount": 3
+  "historyCount": 4
 }

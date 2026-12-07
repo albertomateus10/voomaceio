@@ -8,7 +8,7 @@ Monitor automático para os dois voos fixos da **GOL (Econômica, 1 adulto)** co
 ---
 
 <!-- STATUS_VOOS_INICIO -->
-> **Última verificação:** 07/12/2026, 13:26 (horário de Brasília) · **Melhor opção agora:** Passagens separadas (Só Ida + Só Volta) (**R$ 1.804**)
+> **Última verificação:** 07/12/2026, 13:37 (horário de Brasília) · **Melhor opção agora:** Passagens separadas (Só Ida + Só Volta) (**R$ 1.804**)
 
 ### Links Diretos (Voos Já Selecionados — 1 Clique)
 
@@ -31,7 +31,7 @@ Monitor automático para os dois voos fixos da **GOL (Econômica, 1 adulto)** co
 
 1. **Crie um repositório no GitHub** chamado **`voomaceio`** (público ou privado) e envie esta pasta:
    ```bash
-   git remote add origin https://github.com/SEU_USUARIO/voomaceio.git
+   git remote add origin https://github.com/albertomateus10/voomaceio.git
    git push -u origin main
    ```
 2. **Ative o GitHub Actions:**
@@ -41,7 +41,7 @@ Monitor automático para os dois voos fixos da **GOL (Econômica, 1 adulto)** co
 3. **Como ver os voos sem selecionar nada:**
    - **No próprio `README.md`** (acima): os 3 links diretos já abrem o Google Voos com o(s) voo(s) selecionado(s).
    - **Na aba Actions → última execução:** o resumo da execução mostra a tabela com preços atuais e os links diretos.
-   - **No GitHub Pages (link para compartilhar no celular/WhatsApp):** em **Settings → Pages**, escolha **Deploy from a branch → `main` → `/docs`** para gerar uma página web completa (`docs/index.html`) com todos os trechos, conexões e botões diretos em `https://SEU_USUARIO.github.io/voomaceio/`.
+   - **No GitHub Pages (link para compartilhar no celular/WhatsApp):** em **Settings → Pages**, escolha **Deploy from a branch → `main` → `/docs`** para gerar uma página web completa (`docs/index.html`) com todos os trechos, conexões e botões diretos em `https://albertomateus10.github.io/voomaceio/`.
    - **Arquivo HTML pronto para enviar (`voos-maceio.html`):** arquivo único auto-contido na pasta principal que você pode mandar direto por WhatsApp ou e-mail para consultar todos os detalhes e abrir os voos selecionados.
 
 ---

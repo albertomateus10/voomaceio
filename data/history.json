@@ -34,5 +34,17 @@
     "separateTotalBrl": 1804,
     "bestTotalBrl": 1804,
     "bestMode": "Passagens separadas (Só Ida + Só Volta)"
+  },
+  {
+    "checkedAt": "2026-12-07T16:37:18.826Z",
+    "roundTripBrl": 1824,
+    "roundTripGolBrl": 1824,
+    "outboundBrl": 803,
+    "outboundGolBrl": 823,
+    "returnBrl": 1001,
+    "returnGolBrl": 1001,
+    "separateTotalBrl": 1804,
+    "bestTotalBrl": 1804,
+    "bestMode": "Passagens separadas (Só Ida + Só Volta)"
   }
 ]

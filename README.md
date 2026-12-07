@@ -8,8 +8,8 @@ Monitor automático para os dois voos fixos da **GOL (Econômica, 1 adulto)** co
 ---
 
 <!-- STATUS_VOOS_INICIO -->
-> **Última verificação:** 07/12/2026, 14:47 (horário de Brasília) · **Melhor opção agora:** Kayak — Ida + Volta juntos (**R$ 1.758**)
-> ⏰ **Melhor horário do dia até agora (Brasília):** **14:30 – 14:59** (**R$ 1.758**) · Turno mais barato: **☀️ Tarde (12h–17h)** · Total de coletas (30 em 30 min): **6**
+> **Última verificação:** 07/12/2026, 15:10 (horário de Brasília) · **Melhor opção agora:** Ida + Volta juntos (**R$ 1.824**)
+> ⏰ **Melhor horário do dia até agora (Brasília):** **14:30 – 14:59** (**R$ 1.758**) · Turno mais barato: **☀️ Tarde (12h–17h)** · Total de coletas (30 em 30 min): **7**
 
 ### Links Diretos (Voos Já Selecionados — 1 Clique)
 
@@ -29,9 +29,9 @@ Monitor automático para os dois voos fixos da **GOL (Econômica, 1 adulto)** co
 
 | Site | Só Ida (09/03) | Só Volta (25/03) | Melhor Total | Fonte / Status | Link |
 |---|---:|---:|---:|---|---|
-| 🏆 **Kayak** | R$ 796 | R$ 999 | **R$ 1.758** | Consulta direta no Kayak (pré-filtrado GOL) | [Abrir](https://www.kayak.com.br/flights/POA-MCZ/2027-03-09/2027-03-25?fs=airlines%3DG3%3Btakeoff%3D0530,0600__1730,1800&sort=price_a) |
-| **Google Voos** | R$ 823 | R$ 1.001 | **R$ 1.824** | Google Voos (voos já selecionados) | [Abrir](https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&hl=pt-BR&gl=BR&curr=BRL) |
-| **VoeGOL** | R$ 823 | R$ 1.079 | **R$ 1.824** | Site oficial b2c.voegol.com.br (+ tarifa direta GOL) | [Abrir](https://b2c.voegol.com.br/compra/busca-parceiros?pv=br&tipo=DF&de=POA&para=MCZ&ida=09-03-2027&volta=25-03-2027&ADT=1&ADL=0&CHD=0&INF=0&voebiz=0) |
+| 🏆 **Google Voos** | R$ 823 | R$ 1.001 | **R$ 1.824** | Google Voos (voos já selecionados) | [Abrir](https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&hl=pt-BR&gl=BR&curr=BRL) |
+| **VoeGOL** | R$ 823 | R$ 1.001 | **R$ 1.824** | Tarifa oficial GOL (via integração direta no Google Voos) | [Abrir](https://b2c.voegol.com.br/compra/busca-parceiros?pv=br&tipo=DF&de=POA&para=MCZ&ida=09-03-2027&volta=25-03-2027&ADT=1&ADL=0&CHD=0&INF=0&voebiz=0) |
+| **Kayak** | — | — | **—** | Sem preço na rodada atual (abra pelo link direto) | [Abrir](https://www.kayak.com.br/flights/POA-MCZ/2027-03-09/2027-03-25?fs=airlines%3DG3%3Btakeoff%3D0530,0600__1730,1800&sort=price_a) |
 | **Decolar** | — | — | **—** | Site com proteção WAF (abra pelo link direto) | [Abrir](https://www.decolar.com/shop/flights/results/roundtrip/POA/MCZ/2027-03-09/2027-03-25/1/0/0) |
 | **Vai de Promo** | — | — | **—** | Consulta manual no site (1 clique) | [Abrir](https://www.vaidepromo.com.br/passagens-aereas/) |
 <!-- STATUS_VOOS_FIM -->

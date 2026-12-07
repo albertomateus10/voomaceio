@@ -22,6 +22,136 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function extractBrasiliaTimeParts(iso) {
+  const parts = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(iso));
+
+  const rawHour = parseInt(parts.find((p) => p.type === 'hour')?.value || '0', 10);
+  const hour = Number.isFinite(rawHour) ? rawHour % 24 : 0;
+  const rawMinute = parseInt(parts.find((p) => p.type === 'minute')?.value || '0', 10);
+  const minute = Number.isFinite(rawMinute) ? rawMinute : 0;
+  const hh = String(hour).padStart(2, '0');
+  const half = minute < 30 ? '00' : '30';
+  const slot30 = `${hh}:${half}`;
+  const slotLabel = minute < 30 ? `${hh}:00 – ${hh}:29` : `${hh}:30 – ${hh}:59`;
+
+  let periodKey = 'night';
+  if (hour >= 0 && hour <= 5) periodKey = 'dawn';
+  else if (hour >= 6 && hour <= 11) periodKey = 'morning';
+  else if (hour >= 12 && hour <= 17) periodKey = 'afternoon';
+
+  return { hour, minute, slot30, slotLabel, periodKey };
+}
+
+function summarizeBucket(items) {
+  if (!items || items.length === 0) return null;
+  const totals = items.map((i) => i.bestTotalBrl).filter((v) => typeof v === 'number');
+  const outbounds = items.map((i) => i.outboundBrl).filter((v) => typeof v === 'number');
+  const returns = items.map((i) => i.returnBrl).filter((v) => typeof v === 'number');
+  if (totals.length === 0) return null;
+
+  let bestItem = items[0];
+  for (const item of items) {
+    if (item.bestTotalBrl < bestItem.bestTotalBrl) bestItem = item;
+  }
+
+  return {
+    count: items.length,
+    minBestTotal: Math.min(...totals),
+    maxBestTotal: Math.max(...totals),
+    avgBestTotal: Math.round(totals.reduce((a, b) => a + b, 0) / totals.length),
+    minOutbound: outbounds.length ? Math.min(...outbounds) : null,
+    minReturn: returns.length ? Math.min(...returns) : null,
+    bestSampleDate: bestItem.checkedAt,
+  };
+}
+
+function analyzeByTimeOfDay(history) {
+  const periodDefs = [
+    { key: 'dawn', label: '🌙 Madrugada (00h–05h)' },
+    { key: 'morning', label: '🌅 Manhã (06h–11h)' },
+    { key: 'afternoon', label: '☀️ Tarde (12h–17h)' },
+    { key: 'night', label: '🌆 Noite (18h–23h)' },
+  ];
+
+  const byPeriod = new Map(periodDefs.map((p) => [p.key, []]));
+  const byHour = Array.from({ length: 24 }, () => []);
+  const bySlot = new Map();
+
+  for (const item of history) {
+    if (typeof item.bestTotalBrl !== 'number') continue;
+    const tp = extractBrasiliaTimeParts(item.checkedAt);
+    byPeriod.get(tp.periodKey)?.push(item);
+    byHour[tp.hour].push(item);
+    if (!bySlot.has(tp.slot30)) {
+      bySlot.set(tp.slot30, { slot30: tp.slot30, slotLabel: tp.slotLabel, items: [] });
+    }
+    bySlot.get(tp.slot30).items.push(item);
+  }
+
+  const periods = periodDefs.map((def) => {
+    const stats = summarizeBucket(byPeriod.get(def.key));
+    return { ...def, stats };
+  });
+
+  const hours = byHour.map((items, hour) => ({
+    hour,
+    hourLabel: `${String(hour).padStart(2, '0')}h`,
+    stats: summarizeBucket(items),
+  }));
+
+  const slots = [...bySlot.values()]
+    .map((entry) => ({
+      slot30: entry.slot30,
+      slotLabel: entry.slotLabel,
+      ...summarizeBucket(entry.items),
+    }))
+    .sort((a, b) => a.slot30.localeCompare(b.slot30));
+
+  const comparator = (a, b) =>
+    a.minBestTotal - b.minBestTotal || a.avgBestTotal - b.avgBestTotal;
+
+  const populatedPeriods = periods.filter((p) => p.stats !== null);
+  const cheapestPeriod =
+    populatedPeriods.length > 0
+      ? [...populatedPeriods].sort((a, b) => comparator(a.stats, b.stats))[0]
+      : null;
+
+  const populatedHours = hours.filter((h) => h.stats !== null);
+  const cheapestHour =
+    populatedHours.length > 0
+      ? [...populatedHours].sort((a, b) => comparator(a.stats, b.stats))[0]
+      : null;
+
+  const cheapestSlot =
+    slots.length > 0 ? [...slots].sort(comparator)[0] : null;
+
+  const allTotals = history
+    .map((h) => h.bestTotalBrl)
+    .filter((v) => typeof v === 'number');
+  const maxObservedTotal = allTotals.length > 0 ? Math.max(...allTotals) : null;
+  const maxSavingsByTime =
+    cheapestSlot && maxObservedTotal !== null
+      ? Math.max(0, maxObservedTotal - cheapestSlot.minBestTotal)
+      : 0;
+
+  return {
+    totalSamples: history.length,
+    periods,
+    hours,
+    slots,
+    cheapestPeriod,
+    cheapestHour,
+    cheapestSlot,
+    maxObservedTotal,
+    maxSavingsByTime,
+  };
+}
+
 export async function readHistory(historyPath) {
   try {
     const raw = await fs.readFile(historyPath, 'utf8');
@@ -36,8 +166,11 @@ export async function saveDataFiles(rootDir, snapshot, history) {
   const dataDir = path.join(rootDir, 'data');
   await fs.mkdir(dataDir, { recursive: true });
 
+  const timeParts = extractBrasiliaTimeParts(snapshot.checkedAt);
   const entry = {
     checkedAt: snapshot.checkedAt,
+    hourBr: timeParts.hour,
+    slot30Br: timeParts.slot30,
     roundTripBrl: snapshot.roundTrip.lowestPriceBrl,
     roundTripGolBrl: snapshot.roundTrip.golDirectPriceBrl,
     outboundBrl: snapshot.outbound.lowestPriceBrl,
@@ -49,7 +182,7 @@ export async function saveDataFiles(rootDir, snapshot, history) {
     bestMode: snapshot.bestMode,
   };
 
-  const updatedHistory = [...history, entry].slice(-500);
+  const updatedHistory = [...history, entry].slice(-5000);
 
   await fs.writeFile(
     path.join(dataDir, 'latest.json'),
@@ -80,9 +213,15 @@ function buildStatusMarkdown(snapshot, history, config) {
       ? `📉 ${fmtBrl(Math.abs(outDiffFromPrint))} abaixo do print`
       : `📈 ${fmtBrl(outDiffFromPrint)} acima do print`;
 
+  const timeAnalysis = analyzeByTimeOfDay(history);
+  const timeInsightLine = timeAnalysis.cheapestSlot
+    ? `> ⏰ **Melhor horário do dia até agora (Brasília):** **${timeAnalysis.cheapestSlot.slotLabel}** (**${fmtBrl(timeAnalysis.cheapestSlot.minBestTotal)}**) · Turno mais barato: **${timeAnalysis.cheapestPeriod.label}** · Total de coletas (30 em 30 min): **${history.length}**`
+    : '';
+
   return [
     '<!-- STATUS_VOOS_INICIO -->',
     `> **Última verificação:** ${fmtDateTimeBr(snapshot.checkedAt)} (horário de Brasília) · **Melhor opção agora:** ${snapshot.bestMode} (**${fmtBrl(snapshot.bestTotalBrl)}**)`,
+    timeInsightLine,
     '',
     '### Links Diretos (Voos Já Selecionados — 1 Clique)',
     '',
@@ -119,7 +258,7 @@ export async function updateReadmeStatus(rootDir, snapshot, history, config) {
 }
 
 function buildChartSvg(history) {
-  const points = history.slice(-30);
+  const points = history.slice(-96);
   if (points.length === 0) return '';
 
   const width = 760;
@@ -238,6 +377,157 @@ function renderFlightTimelineCard(titleIcon, flightCfg, flightSnap, badgeText) {
     </div>`;
 }
 
+function buildHourlyBarChartSvg(analysis) {
+  const width = 780;
+  const height = 210;
+  const padL = 56;
+  const padR = 16;
+  const padT = 22;
+  const padB = 30;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+  const colW = plotW / 24;
+  const barW = Math.max(10, colW - 6);
+
+  const populated = analysis.hours.filter((h) => h.stats !== null);
+  if (populated.length === 0) return '';
+
+  const minVal = Math.min(...populated.map((h) => h.stats.minBestTotal));
+  const maxVal = Math.max(...populated.map((h) => h.stats.minBestTotal));
+  const floor = Math.max(0, Math.floor(minVal * 0.92));
+  const ceil = Math.ceil(Math.max(maxVal * 1.04, floor + 100));
+  const span = Math.max(ceil - floor, 50);
+
+  const bars = analysis.hours
+    .map((h, i) => {
+      const x = padL + i * colW + (colW - barW) / 2;
+      const centerX = padL + i * colW + colW / 2;
+      const label = `<text x="${centerX.toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="#94a3b8" font-size="10">${String(h.hour).padStart(2, '0')}</text>`;
+      if (!h.stats) {
+        const emptyY = padT + plotH - 12;
+        return `<rect x="${x.toFixed(1)}" y="${emptyY.toFixed(1)}" width="${barW.toFixed(1)}" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>${escapeHtml(h.hourLabel)}: aguardando coletas automáticas</title></rect>${label}`;
+      }
+      const ratio = (h.stats.minBestTotal - floor) / span;
+      const barH = Math.max(18, ratio * plotH);
+      const y = padT + plotH - barH;
+      const isWinner = h.stats.minBestTotal === minVal;
+      const fill = isWinner ? '#22c55e' : '#38bdf8';
+      const titleText = `${h.hourLabel} (Brasília) — Menor: ${fmtBrl(h.stats.minBestTotal)} | Média: ${fmtBrl(h.stats.avgBestTotal)} | Consultas: ${h.stats.count}`;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${fill}"><title>${escapeHtml(titleText)}</title></rect>${label}`;
+    })
+    .join('');
+
+  return `
+  <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Menor preço por hora do dia (Horário de Brasília)">
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" stroke-width="1" />
+    <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="#334155" stroke-width="1" />
+    <text x="6" y="${padT + 8}" fill="#94a3b8" font-size="10">${escapeHtml(fmtBrl(ceil))}</text>
+    <text x="6" y="${padT + plotH}" fill="#94a3b8" font-size="10">${escapeHtml(fmtBrl(floor))}</text>
+    ${bars}
+  </svg>`;
+}
+
+function buildTimeOfDaySection(analysis) {
+  const winner = analysis.cheapestSlot;
+  const winnerPeriod = analysis.cheapestPeriod;
+  const minGlobal = winner ? winner.minBestTotal : null;
+
+  const bannerHtml = winner
+    ? `<div class="winner-banner">
+        <div>
+          <div class="winner-eyebrow">🏆 Melhor horário registrado até agora (Horário de Brasília)</div>
+          <div class="winner-main">${escapeHtml(winner.slotLabel)} — <strong>${escapeHtml(fmtBrl(winner.minBestTotal))}</strong> <span class="winner-period">(${escapeHtml(winnerPeriod.label)})</span></div>
+          <div class="winner-sub">
+            Baseado em <strong>${analysis.totalSamples}</strong> consulta(s) de 30 em 30 min · Média neste horário: <strong>${escapeHtml(fmtBrl(winner.avgBestTotal))}</strong>
+            ${
+              analysis.maxSavingsByTime > 0
+                ? ` · Economia de até <strong>${escapeHtml(fmtBrl(analysis.maxSavingsByTime))}</strong> comparado ao horário mais caro (${escapeHtml(fmtBrl(analysis.maxObservedTotal))})`
+                : ' · Conforme o GitHub Actions rodar a cada 30 min, todas as faixas horárias serão preenchidas automaticamente.'
+            }
+          </div>
+        </div>
+      </div>`
+    : '';
+
+  const periodCardsHtml = analysis.periods
+    .map((p) => {
+      const isWinner = winnerPeriod && p.key === winnerPeriod.key && p.stats;
+      if (!p.stats) {
+        return `
+          <div class="period-card period-empty">
+            <div class="period-name">${escapeHtml(p.label)}</div>
+            <div class="period-val">—</div>
+            <div class="period-meta">Aguardando coletas automáticas</div>
+          </div>`;
+      }
+      return `
+        <div class="period-card ${isWinner ? 'period-winner' : ''}">
+          <div class="period-name">${escapeHtml(p.label)} ${isWinner ? '<span class="win-pill">🏆 Mais barato</span>' : ''}</div>
+          <div class="period-val">${escapeHtml(fmtBrl(p.stats.minBestTotal))}</div>
+          <div class="period-meta">Média: ${escapeHtml(fmtBrl(p.stats.avgBestTotal))} · ${p.stats.count} coleta(s)</div>
+        </div>`;
+    })
+    .join('');
+
+  const slotRowsHtml = analysis.slots
+    .map((s) => {
+      const diff = minGlobal !== null ? s.minBestTotal - minGlobal : 0;
+      const diffHtml =
+        diff === 0
+          ? '<span class="win-pill">🏆 Melhor horário</span>'
+          : `+${escapeHtml(fmtBrl(diff))}`;
+      return `
+        <tr data-slot="${escapeHtml(s.slot30)}" data-min="${s.minBestTotal}" data-avg="${s.avgBestTotal}">
+          <td><strong>${escapeHtml(s.slotLabel)}</strong></td>
+          <td><strong>${escapeHtml(fmtBrl(s.minBestTotal))}</strong></td>
+          <td>${escapeHtml(fmtBrl(s.avgBestTotal))}</td>
+          <td>${escapeHtml(fmtBrl(s.minOutbound))}</td>
+          <td>${escapeHtml(fmtBrl(s.minReturn))}</td>
+          <td>${s.count}</td>
+          <td>${diffHtml}</td>
+        </tr>`;
+    })
+    .join('');
+
+  return `
+    <div class="panel">
+      <h2 style="margin-top:0;">⏰ Em Qual Horário do Dia os Voos São Mais Baratos? (Horário de Brasília)</h2>
+      ${bannerHtml}
+      <div class="period-grid">
+        ${periodCardsHtml}
+      </div>
+      <div class="legend" style="margin-top:14px;">
+        <span><span class="dot" style="background:#22c55e"></span>Hora(s) com menor preço</span>
+        <span><span class="dot" style="background:#38bdf8"></span>Demais horas coletadas</span>
+        <span><span class="dot" style="background:#475569"></span>Ainda sem coleta (00h–23h)</span>
+      </div>
+      ${buildHourlyBarChartSvg(analysis)}
+      <div class="sort-bar">
+        <span class="sort-title">Comparativo por janela de 30 em 30 minutos:</span>
+        <div class="sort-actions">
+          <button type="button" class="sort-btn active" id="sortByPriceBtn">🏆 Ordenar por Menor Preço</button>
+          <button type="button" class="sort-btn" id="sortByTimeBtn">🕒 Ordenar por Horário</button>
+        </div>
+      </div>
+      <table id="slotsTable">
+        <thead>
+          <tr>
+            <th>Janela (Brasília)</th>
+            <th>Menor Total (Ida+Volta)</th>
+            <th>Média Total</th>
+            <th>Menor Só Ida</th>
+            <th>Menor Só Volta</th>
+            <th>Consultas</th>
+            <th>Diferença vs Melhor</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${slotRowsHtml}
+        </tbody>
+      </table>
+    </div>`;
+}
+
 export async function writeDashboardHtml(rootDir, snapshot, history, config) {
   const docsDir = path.join(rootDir, 'docs');
   await fs.mkdir(docsDir, { recursive: true });
@@ -245,9 +535,10 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
   const minBest = Math.min(...history.map((h) => h.bestTotalBrl));
   const minOut = Math.min(...history.map((h) => h.outboundBrl));
   const minRet = Math.min(...history.map((h) => h.returnBrl));
+  const timeAnalysis = analyzeByTimeOfDay(history);
   const recentRows = [...history]
     .reverse()
-    .slice(0, 20)
+    .slice(0, 48)
     .map(
       (h) => `
       <tr>
@@ -502,6 +793,69 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
       font-size: 0.82rem;
       margin-top: 8px;
     }
+    .winner-banner {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .winner-eyebrow { font-size: 0.8rem; color: #86efac; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .winner-main { font-size: 1.2rem; margin: 4px 0; color: #fff; }
+    .winner-period { color: #cbd5e1; font-size: 0.95rem; font-weight: 500; }
+    .winner-sub { font-size: 0.84rem; color: #cbd5e1; }
+    .period-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .period-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .period-winner {
+      border-color: rgba(34, 197, 94, 0.6);
+      background: rgba(34, 197, 94, 0.08);
+    }
+    .period-empty { opacity: 0.72; }
+    .period-name { font-size: 0.84rem; color: #cbd5e1; font-weight: 600; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .period-val { font-size: 1.35rem; font-weight: 800; margin: 4px 0; color: #fff; }
+    .period-meta { font-size: 0.78rem; color: var(--muted); }
+    .win-pill {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .sort-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0 10px;
+    }
+    .sort-title { font-weight: 700; font-size: 0.92rem; color: #e2e8f0; }
+    .sort-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sort-btn {
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sort-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
   </style>
 </head>
 <body>
@@ -557,8 +911,10 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
       ${renderFlightTimelineCard('🛬', config.return, snapshot.returnFlight, 'Só Volta')}
     </div>
 
+    ${buildTimeOfDaySection(timeAnalysis)}
+
     <div class="panel">
-      <h2 style="margin-top:0;">📈 Evolução dos Preços (últimas 30 verificações)</h2>
+      <h2 style="margin-top:0;">📈 Evolução dos Preços (últimas 96 consultas · 48h)</h2>
       <div class="legend">
         <span><span class="dot" style="background:#38bdf8"></span>Melhor Total (Ida + Volta)</span>
         <span><span class="dot" style="background:#22c55e"></span>Só Ida (09/03)</span>
@@ -568,7 +924,7 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
     </div>
 
     <div class="panel">
-      <h2 style="margin-top:0;">🕒 Histórico Recente</h2>
+      <h2 style="margin-top:0;">🕒 Histórico Recente (últimas 48 consultas · 24h)</h2>
       <table>
         <thead>
           <tr>
@@ -620,6 +976,34 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
         }
       }
     })();
+
+    (function () {
+      var table = document.getElementById('slotsTable');
+      var btnPrice = document.getElementById('sortByPriceBtn');
+      var btnTime = document.getElementById('sortByTimeBtn');
+      if (!table || !btnPrice || !btnTime) return;
+      var tbody = table.querySelector('tbody');
+
+      function sortRows(mode) {
+        var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+        rows.sort(function (a, b) {
+          if (mode === 'price') {
+            var diff = Number(a.getAttribute('data-min')) - Number(b.getAttribute('data-min'));
+            if (diff !== 0) return diff;
+            var avgDiff = Number(a.getAttribute('data-avg')) - Number(b.getAttribute('data-avg'));
+            if (avgDiff !== 0) return avgDiff;
+          }
+          return a.getAttribute('data-slot').localeCompare(b.getAttribute('data-slot'));
+        });
+        rows.forEach(function (r) { tbody.appendChild(r); });
+        btnPrice.classList.toggle('active', mode === 'price');
+        btnTime.classList.toggle('active', mode === 'time');
+      }
+
+      btnPrice.addEventListener('click', function () { sortRows('price'); });
+      btnTime.addEventListener('click', function () { sortRows('time'); });
+      sortRows('price');
+    })();
   </script>
 </body>
 </html>`;
@@ -629,9 +1013,14 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
   await fs.writeFile(path.join(rootDir, 'voos-maceio.html'), html, 'utf8');
 }
 
-export async function writeGitHubSummary(snapshot, evaluation) {
+export async function writeGitHubSummary(snapshot, evaluation, history = []) {
   const summaryFile = process.env.GITHUB_STEP_SUMMARY;
   if (!summaryFile) return;
+
+  const timeAnalysis = analyzeByTimeOfDay(history);
+  const bestTimeLine = timeAnalysis.cheapestSlot
+    ? `⏰ **Melhor horário do dia até agora (Brasília):** **${timeAnalysis.cheapestSlot.slotLabel}** (**${fmtBrl(timeAnalysis.cheapestSlot.minBestTotal)}**) · Turno: **${timeAnalysis.cheapestPeriod.label}** (${history.length} coletas)`
+    : '';
 
   const lines = [
     `## ✈️ Monitor de Voos GOL — POA ↔ MCZ`,
@@ -644,6 +1033,7 @@ export async function writeGitHubSummary(snapshot, evaluation) {
     `| **Só Volta (25/03 · 17:50→23:45)** | **${fmtBrl(snapshot.returnFlight.lowestPriceBrl)}** | ${fmtBrl(snapshot.returnFlight.golDirectPriceBrl)} | [Abrir Só Volta](${snapshot.returnFlight.bookingUrl}) |`,
     '',
     `**Melhor opção agora:** ${snapshot.bestMode} (**${fmtBrl(snapshot.bestTotalBrl)}**)`,
+    bestTimeLine,
     '',
     evaluation.shouldAlert
       ? `🚨 **Alerta disparado:** ${evaluation.reasons.join(' | ')}`

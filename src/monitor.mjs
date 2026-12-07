@@ -123,7 +123,7 @@ async function main() {
   const updatedHistory = await saveDataFiles(ROOT_DIR, snapshot, previousHistory);
   await writeDashboardHtml(ROOT_DIR, snapshot, updatedHistory, config);
   await updateReadmeStatus(ROOT_DIR, snapshot, updatedHistory, config);
-  await writeGitHubSummary(snapshot, evaluation);
+  await writeGitHubSummary(snapshot, evaluation, updatedHistory);
 
   const alertOutcome = await dispatchAlerts(snapshot, evaluation, config);
 

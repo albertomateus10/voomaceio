@@ -216,6 +216,69 @@
       font-size: 0.82rem;
       margin-top: 8px;
     }
+    .winner-banner {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .winner-eyebrow { font-size: 0.8rem; color: #86efac; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .winner-main { font-size: 1.2rem; margin: 4px 0; color: #fff; }
+    .winner-period { color: #cbd5e1; font-size: 0.95rem; font-weight: 500; }
+    .winner-sub { font-size: 0.84rem; color: #cbd5e1; }
+    .period-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .period-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .period-winner {
+      border-color: rgba(34, 197, 94, 0.6);
+      background: rgba(34, 197, 94, 0.08);
+    }
+    .period-empty { opacity: 0.72; }
+    .period-name { font-size: 0.84rem; color: #cbd5e1; font-weight: 600; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .period-val { font-size: 1.35rem; font-weight: 800; margin: 4px 0; color: #fff; }
+    .period-meta { font-size: 0.78rem; color: var(--muted); }
+    .win-pill {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .sort-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0 10px;
+    }
+    .sort-title { font-weight: 700; font-size: 0.92rem; color: #e2e8f0; }
+    .sort-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sort-btn {
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sort-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
   </style>
 </head>
 <body>
@@ -395,8 +458,100 @@
     </div>
     </div>
 
+    
     <div class="panel">
-      <h2 style="margin-top:0;">📈 Evolução dos Preços (últimas 30 verificações)</h2>
+      <h2 style="margin-top:0;">⏰ Em Qual Horário do Dia os Voos São Mais Baratos? (Horário de Brasília)</h2>
+      <div class="winner-banner">
+        <div>
+          <div class="winner-eyebrow">🏆 Melhor horário registrado até agora (Horário de Brasília)</div>
+          <div class="winner-main">13:00 – 13:29 — <strong>R$ 1.798</strong> <span class="winner-period">(☀️ Tarde (12h–17h))</span></div>
+          <div class="winner-sub">
+            Baseado em <strong>4</strong> consulta(s) de 30 em 30 min · Média neste horário: <strong>R$ 1.809</strong>
+             · Economia de até <strong>R$ 26</strong> comparado ao horário mais caro (R$ 1.824)
+          </div>
+        </div>
+      </div>
+      <div class="period-grid">
+        
+          <div class="period-card period-empty">
+            <div class="period-name">🌙 Madrugada (00h–05h)</div>
+            <div class="period-val">—</div>
+            <div class="period-meta">Aguardando coletas automáticas</div>
+          </div>
+          <div class="period-card period-empty">
+            <div class="period-name">🌅 Manhã (06h–11h)</div>
+            <div class="period-val">—</div>
+            <div class="period-meta">Aguardando coletas automáticas</div>
+          </div>
+        <div class="period-card period-winner">
+          <div class="period-name">☀️ Tarde (12h–17h) <span class="win-pill">🏆 Mais barato</span></div>
+          <div class="period-val">R$ 1.798</div>
+          <div class="period-meta">Média: R$ 1.808 · 4 coleta(s)</div>
+        </div>
+          <div class="period-card period-empty">
+            <div class="period-name">🌆 Noite (18h–23h)</div>
+            <div class="period-val">—</div>
+            <div class="period-meta">Aguardando coletas automáticas</div>
+          </div>
+      </div>
+      <div class="legend" style="margin-top:14px;">
+        <span><span class="dot" style="background:#22c55e"></span>Hora(s) com menor preço</span>
+        <span><span class="dot" style="background:#38bdf8"></span>Demais horas coletadas</span>
+        <span><span class="dot" style="background:#475569"></span>Ainda sem coleta (00h–23h)</span>
+      </div>
+      
+  <svg viewBox="0 0 780 210" class="chart-svg" role="img" aria-label="Menor preço por hora do dia (Horário de Brasília)">
+    <line x1="56" y1="22" x2="56" y2="180" stroke="#334155" stroke-width="1" />
+    <line x1="56" y1="180" x2="764" y2="180" stroke="#334155" stroke-width="1" />
+    <text x="6" y="30" fill="#94a3b8" font-size="10">R$ 1.870</text>
+    <text x="6" y="180" fill="#94a3b8" font-size="10">R$ 1.654</text>
+    <rect x="59.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>00h: aguardando coletas automáticas</title></rect><text x="70.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">00</text><rect x="88.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>01h: aguardando coletas automáticas</title></rect><text x="100.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">01</text><rect x="118.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>02h: aguardando coletas automáticas</title></rect><text x="129.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">02</text><rect x="147.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>03h: aguardando coletas automáticas</title></rect><text x="159.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">03</text><rect x="177.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>04h: aguardando coletas automáticas</title></rect><text x="188.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">04</text><rect x="206.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>05h: aguardando coletas automáticas</title></rect><text x="218.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">05</text><rect x="236.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>06h: aguardando coletas automáticas</title></rect><text x="247.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">06</text><rect x="265.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>07h: aguardando coletas automáticas</title></rect><text x="277.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">07</text><rect x="295.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>08h: aguardando coletas automáticas</title></rect><text x="306.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">08</text><rect x="324.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>09h: aguardando coletas automáticas</title></rect><text x="336.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">09</text><rect x="354.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>10h: aguardando coletas automáticas</title></rect><text x="365.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">10</text><rect x="383.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>11h: aguardando coletas automáticas</title></rect><text x="395.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">11</text><rect x="413.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>12h: aguardando coletas automáticas</title></rect><text x="424.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">12</text><rect x="442.5" y="74.7" width="23.5" height="105.3" rx="4" fill="#22c55e"><title>13h (Brasília) — Menor: R$ 1.798 | Média: R$ 1.808 | Consultas: 4</title></rect><text x="454.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">13</text><rect x="472.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>14h: aguardando coletas automáticas</title></rect><text x="483.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">14</text><rect x="501.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>15h: aguardando coletas automáticas</title></rect><text x="513.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">15</text><rect x="531.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>16h: aguardando coletas automáticas</title></rect><text x="542.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">16</text><rect x="560.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>17h: aguardando coletas automáticas</title></rect><text x="572.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">17</text><rect x="590.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>18h: aguardando coletas automáticas</title></rect><text x="601.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">18</text><rect x="619.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>19h: aguardando coletas automáticas</title></rect><text x="631.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">19</text><rect x="649.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>20h: aguardando coletas automáticas</title></rect><text x="660.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">20</text><rect x="678.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>21h: aguardando coletas automáticas</title></rect><text x="690.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">21</text><rect x="708.0" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>22h: aguardando coletas automáticas</title></rect><text x="719.8" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">22</text><rect x="737.5" y="168.0" width="23.5" height="12" rx="3" fill="none" stroke="#334155" stroke-dasharray="2,2"><title>23h: aguardando coletas automáticas</title></rect><text x="749.3" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">23</text>
+  </svg>
+      <div class="sort-bar">
+        <span class="sort-title">Comparativo por janela de 30 em 30 minutos:</span>
+        <div class="sort-actions">
+          <button type="button" class="sort-btn active" id="sortByPriceBtn">🏆 Ordenar por Menor Preço</button>
+          <button type="button" class="sort-btn" id="sortByTimeBtn">🕒 Ordenar por Horário</button>
+        </div>
+      </div>
+      <table id="slotsTable">
+        <thead>
+          <tr>
+            <th>Janela (Brasília)</th>
+            <th>Menor Total (Ida+Volta)</th>
+            <th>Média Total</th>
+            <th>Menor Só Ida</th>
+            <th>Menor Só Volta</th>
+            <th>Consultas</th>
+            <th>Diferença vs Melhor</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr data-slot="13:00" data-min="1798" data-avg="1809">
+          <td><strong>13:00 – 13:29</strong></td>
+          <td><strong>R$ 1.798</strong></td>
+          <td>R$ 1.809</td>
+          <td>R$ 803</td>
+          <td>R$ 995</td>
+          <td>3</td>
+          <td><span class="win-pill">🏆 Melhor horário</span></td>
+        </tr>
+        <tr data-slot="13:30" data-min="1804" data-avg="1804">
+          <td><strong>13:30 – 13:59</strong></td>
+          <td><strong>R$ 1.804</strong></td>
+          <td>R$ 1.804</td>
+          <td>R$ 803</td>
+          <td>R$ 1.001</td>
+          <td>1</td>
+          <td>+R$ 6</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin-top:0;">📈 Evolução dos Preços (últimas 96 consultas · 48h)</h2>
       <div class="legend">
         <span><span class="dot" style="background:#38bdf8"></span>Melhor Total (Ida + Volta)</span>
         <span><span class="dot" style="background:#22c55e"></span>Só Ida (09/03)</span>
@@ -415,7 +570,7 @@
     </div>
 
     <div class="panel">
-      <h2 style="margin-top:0;">🕒 Histórico Recente</h2>
+      <h2 style="margin-top:0;">🕒 Histórico Recente (últimas 48 consultas · 24h)</h2>
       <table>
         <thead>
           <tr>
@@ -498,6 +653,34 @@
           document.body.removeChild(ta);
         }
       }
+    })();
+
+    (function () {
+      var table = document.getElementById('slotsTable');
+      var btnPrice = document.getElementById('sortByPriceBtn');
+      var btnTime = document.getElementById('sortByTimeBtn');
+      if (!table || !btnPrice || !btnTime) return;
+      var tbody = table.querySelector('tbody');
+
+      function sortRows(mode) {
+        var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+        rows.sort(function (a, b) {
+          if (mode === 'price') {
+            var diff = Number(a.getAttribute('data-min')) - Number(b.getAttribute('data-min'));
+            if (diff !== 0) return diff;
+            var avgDiff = Number(a.getAttribute('data-avg')) - Number(b.getAttribute('data-avg'));
+            if (avgDiff !== 0) return avgDiff;
+          }
+          return a.getAttribute('data-slot').localeCompare(b.getAttribute('data-slot'));
+        });
+        rows.forEach(function (r) { tbody.appendChild(r); });
+        btnPrice.classList.toggle('active', mode === 'price');
+        btnTime.classList.toggle('active', mode === 'time');
+      }
+
+      btnPrice.addEventListener('click', function () { sortRows('price'); });
+      btnTime.addEventListener('click', function () { sortRows('time'); });
+      sortRows('price');
     })();
   </script>
 </body>

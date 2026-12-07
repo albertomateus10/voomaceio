@@ -1,0 +1,87 @@
+# ✈️ Monitor de Preços — Voos GOL (Porto Alegre ↔ Maceió)
+
+Monitor automático para os dois voos fixos da **GOL (Econômica, 1 adulto)** com **links diretos já pré-selecionados** no Google Voos (você clica e os dois voos já aparecem selecionados, sem precisar preencher datas, aeroportos ou procurar na lista):
+
+- **Ida fixa:** Terça-feira, **09/03/2027** — `05:45 POA` → `12:10 MCZ` (`6h 25 min`, 1 parada de `1h 40 min` em `GRU`, voos `G3 1241` e `G3 1668`)
+- **Volta fixa:** Quinta-feira, **25/03/2027** — `17:50 MCZ` → `23:45 POA` (`5h 55 min`, 1 parada de `1h` em `GIG`, voos `G3 2079` e `G3 2092`)
+
+---
+
+<!-- STATUS_VOOS_INICIO -->
+> **Última verificação:** 07/12/2026, 13:37 (horário de Brasília) · **Melhor opção agora:** Passagens separadas (Só Ida + Só Volta) (**R$ 1.804**)
+
+### Links Diretos (Voos Já Selecionados — 1 Clique)
+
+- ✈️ **[Abrir Ida + Volta Juntos Já Selecionados no Google Voos](https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&hl=pt-BR&gl=BR&curr=BRL)** — **R$ 1.824**
+- 🛫 **[Abrir Só Ida Já Selecionada (Ter 09/03 · 05:45 → 12:10)](https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL)** — **R$ 803**
+- 🛬 **[Abrir Só Volta Já Selecionada (Qui 25/03 · 17:50 → 23:45)](https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTI1IiAKA01DWhIKMjAyNy0wMy0yNRoDR0lHKgJHMzIEMjA3OSIgCgNHSUcSCjIwMjctMDMtMjUaA1BPQSoCRzMyBDIwOTIyAkczagcIARIDTUNacgcIARIDUE9BQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL)** — **R$ 1.001**
+
+### Tabela de Preços Atuais
+
+| Trecho / Modalidade | Voo Fixo (GOL · Econômica) | Preço Atual (Menor) | Direto na GOL | Menor Histórico | Referência |
+|---|---|---:|---:|---:|---|
+| **Ida + Volta juntos** | 09/03 (05:45→12:10) + 25/03 (17:50→23:45) | **R$ 1.824** | R$ 1.824 | R$ 1.824 | Melhor total: R$ 1.798 |
+| **Só Ida (POA → MCZ)** | Ter 09/03/2027 · 05:45–12:10 (G3 1241 / G3 1668) | **R$ 803** | R$ 823 | R$ 803 | 📉 R$ 20 abaixo do print |
+| **Só Volta (MCZ → POA)** | Qui 25/03/2027 · 17:50–23:45 (G3 2079 / G3 2092) | **R$ 1.001** | R$ 1.001 | R$ 995 | Soma separada: R$ 1.804 |
+<!-- STATUS_VOOS_FIM -->
+
+---
+
+## 🚀 Como usar no GitHub (Automático + Sem Selecionar Nada)
+
+1. **Crie um repositório no GitHub** chamado **`voomaceio`** (público ou privado) e envie esta pasta:
+   ```bash
+   git remote add origin https://github.com/SEU_USUARIO/voomaceio.git
+   git push -u origin main
+   ```
+2. **Ative o GitHub Actions:**
+   - No GitHub, abra a aba **Actions** do repositório.
+   - Se aparecer um botão verde pedindo para habilitar workflows, clique nele.
+   - O monitor passa a rodar **sozinho a cada 4 horas** (`cron: '0 */4 * * *'`) e você também pode clicar em **Run workflow** a qualquer momento na aba **Actions** para consultar na hora.
+3. **Como ver os voos sem selecionar nada:**
+   - **No próprio `README.md`** (acima): os 3 links diretos já abrem o Google Voos com o(s) voo(s) selecionado(s).
+   - **Na aba Actions → última execução:** o resumo da execução mostra a tabela com preços atuais e os links diretos.
+   - **No GitHub Pages (link para compartilhar no celular/WhatsApp):** em **Settings → Pages**, escolha **Deploy from a branch → `main` → `/docs`** para gerar uma página web completa (`docs/index.html`) com todos os trechos, conexões e botões diretos em `https://SEU_USUARIO.github.io/voomaceio/`.
+   - **Arquivo HTML pronto para enviar (`voos-maceio.html`):** arquivo único auto-contido na pasta principal que você pode mandar direto por WhatsApp ou e-mail para consultar todos os detalhes e abrir os voos selecionados.
+
+---
+
+## 🔔 Como você será avisado quando o preço baixar
+
+### 1. E-mail e Notificação Automática via GitHub Issue (Já vem pronto!)
+Não precisa configurar nenhuma chave ou bot:
+- Sempre que o menor preço cair **R$ 10 ou mais** em relação ao menor preço já visto (ou abaixo dos **R$ 823** de referência da Ida), ou atingir o seu preço-alvo opcional, o GitHub Actions cria/comenta uma **Issue** no repositório com o novo valor e os links diretos.
+- O próprio GitHub envia um **e-mail automático** (e notificação no app do GitHub no celular, se você usar) avisando da queda.
+- Para testar agora mesmo, vá em **Actions → Monitorar Preços dos Voos GOL → Run workflow**, marque **`forcar_alerta: true`** e clique em **Run workflow**.
+
+### 2. Push instantâneo no celular via ntfy.sh (Opcional, grátis e sem cadastro)
+1. Instale o app **ntfy** no Android ou iOS e inscreva-se em um tópico secreto seu (ex: `voo-maceio-alberto-2027`).
+2. No GitHub, vá em **Settings → Secrets and variables → Actions → New repository secret**.
+3. Crie o secret `NTFY_TOPIC` com o nome do seu tópico.
+4. Quando o preço cair, chega uma notificação push no celular que, ao tocar, já abre os dois voos selecionados no Google Voos.
+
+### 3. Telegram ou Discord (Opcional)
+Em **Settings → Secrets and variables → Actions**, adicione se quiser:
+- **Telegram:** `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`
+- **Discord:** `DISCORD_WEBHOOK_URL`
+
+### 4. Definir um preço-alvo fixo (Opcional)
+Por padrão, o script avisa a cada nova queda de pelo menos `R$ 10` (configurável em `config.json` → `minDropBrl`).
+Se quiser também um preço-alvo fixo (ex: avisar sempre que Ida + Volta estiver abaixo de `R$ 1.600`), crie a variável `TARGET_TOTAL_BRL` em **Settings → Secrets and variables → Actions → Variables** ou informe no campo `preco_alvo_total` ao rodar manualmente pelo **Run workflow**.
+
+---
+
+## 💻 Executar localmente no Windows
+
+- **Abrir os dois voos já selecionados agora:** dê duplo-clique em `abrir-voos.bat` ou rode:
+  ```bash
+  npm run open
+  ```
+- **Consultar preços agora e abrir no navegador:** dê duplo-clique em `verificar-agora.bat` ou rode:
+  ```bash
+  npm run check -- --open
+  ```
+- **Apenas atualizar os preços e o painel local (`docs/index.html`):**
+  ```bash
+  npm start
+  ```

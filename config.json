@@ -1,0 +1,113 @@
+{
+  "title": "Monitor de Voos GOL — Porto Alegre (POA) ↔ Maceió (MCZ)",
+  "currency": "BRL",
+  "passengers": {
+    "adults": 1,
+    "cabin": "Econômica"
+  },
+  "outbound": {
+    "label": "Ida — Terça, 09/03/2027",
+    "date": "2027-03-09",
+    "from": "POA",
+    "to": "MCZ",
+    "airline": "Gol",
+    "departureTime": "05:45",
+    "arrivalTime": "12:10",
+    "duration": "6h 25 min",
+    "stopsText": "1 parada (1h 40 min em GRU)",
+    "flightNumbers": ["G3 1241", "G3 1668"],
+    "baggage": "1 bagagem de mão (10 kg) + 1 item pessoal incluídos · Bagagem despachada cobrada à parte",
+    "amenities": "Espaço 76 cm · Saída USB no assento · Streaming de mídia · Wi-Fi a bordo (cobrado à parte)",
+    "layover": {
+      "airportCode": "GRU",
+      "city": "São Paulo (Guarulhos)",
+      "duration": "1h 40 min",
+      "window": "07:40 – 09:20"
+    },
+    "segments": [
+      {
+        "flightNumber": "G3 1241",
+        "departureTime": "05:45",
+        "fromCode": "POA",
+        "fromName": "Aeroporto Internacional de Porto Alegre - Salgado Filho",
+        "arrivalTime": "07:40",
+        "toCode": "GRU",
+        "toName": "Aeroporto Internacional de São Paulo/Guarulhos",
+        "duration": "1h 55 min",
+        "aircraft": "Boeing 737MAX 8"
+      },
+      {
+        "flightNumber": "G3 1668",
+        "departureTime": "09:20",
+        "fromCode": "GRU",
+        "fromName": "Aeroporto Internacional de São Paulo/Guarulhos",
+        "arrivalTime": "12:10",
+        "toCode": "MCZ",
+        "toName": "Aeroporto Internacional de Maceió - Zumbi dos Palmares",
+        "duration": "2h 50 min",
+        "aircraft": "Boeing 737"
+      }
+    ],
+    "referencePriceBrl": 823,
+    "bookingUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL",
+    "searchQuery": "Flights from POA to MCZ on 2027-03-09 one way Gol"
+  },
+  "return": {
+    "label": "Volta — Quinta, 25/03/2027",
+    "date": "2027-03-25",
+    "from": "MCZ",
+    "to": "POA",
+    "airline": "Gol",
+    "departureTime": "17:50",
+    "arrivalTime": "23:45",
+    "duration": "5h 55 min",
+    "stopsText": "1 parada (1h em GIG)",
+    "flightNumbers": ["G3 2079", "G3 2092"],
+    "baggage": "1 bagagem de mão (10 kg) + 1 item pessoal incluídos · Bagagem despachada cobrada à parte",
+    "amenities": "Espaço 76 cm · Saída USB no assento · Streaming de mídia · Wi-Fi a bordo (cobrado à parte)",
+    "layover": {
+      "airportCode": "GIG",
+      "city": "Rio de Janeiro (Galeão)",
+      "duration": "1h",
+      "window": "20:35 – 21:35"
+    },
+    "segments": [
+      {
+        "flightNumber": "G3 2079",
+        "departureTime": "17:50",
+        "fromCode": "MCZ",
+        "fromName": "Aeroporto Internacional de Maceió - Zumbi dos Palmares",
+        "arrivalTime": "20:35",
+        "toCode": "GIG",
+        "toName": "Aeroporto Internacional do Rio de Janeiro - Galeão",
+        "duration": "2h 45 min",
+        "aircraft": "Boeing 737MAX 8"
+      },
+      {
+        "flightNumber": "G3 2092",
+        "departureTime": "21:35",
+        "fromCode": "GIG",
+        "fromName": "Aeroporto Internacional do Rio de Janeiro - Galeão",
+        "arrivalTime": "23:45",
+        "toCode": "POA",
+        "toName": "Aeroporto Internacional de Porto Alegre - Salgado Filho",
+        "duration": "2h 10 min",
+        "aircraft": "Boeing 737MAX 8"
+      }
+    ],
+    "referencePriceBrl": 1001,
+    "bookingUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTI1IiAKA01DWhIKMjAyNy0wMy0yNRoDR0lHKgJHMzIEMjA3OSIgCgNHSUcSCjIwMjctMDMtMjUaA1BPQSoCRzMyBDIwOTIyAkczagcIARIDTUNacgcIARIDUE9BQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL",
+    "searchQuery": "Flights from MCZ to POA on 2027-03-25 one way Gol"
+  },
+  "roundTrip": {
+    "label": "Ida + Volta Juntos (09/03/2027 → 25/03/2027)",
+    "bookingUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&hl=pt-BR&gl=BR&curr=BRL",
+    "searchQuery": "Flights from POA to MCZ on 2027-03-09 through 2027-03-25 Gol"
+  },
+  "alerts": {
+    "targetTotalBrl": null,
+    "targetOutboundBrl": null,
+    "targetReturnBrl": null,
+    "minDropBrl": 10
+  }
+}

@@ -1,0 +1,68 @@
+name: Monitorar Preços dos Voos GOL (POA ↔ MCZ)
+
+on:
+  schedule:
+    # Executa automaticamente a cada 4 horas (horários UTC)
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      preco_alvo_total:
+        description: 'Opcional: avisar sempre que Ida + Volta estiver igual ou abaixo deste valor em R$ (ex: 1500)'
+        required: false
+        type: string
+      forcar_alerta:
+        description: 'Forçar envio de alerta agora para testar notificações'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: voomaceio
+  cancel-in-progress: false
+
+jobs:
+  monitorar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Instalar navegador Chromium (Playwright)
+        run: npx playwright install --with-deps chromium
+
+      - name: Verificar preços dos dois voos fixos
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TARGET_TOTAL_BRL: ${{ inputs.preco_alvo_total || vars.TARGET_TOTAL_BRL }}
+          FORCE_ALERT: ${{ inputs.forcar_alerta }}
+        run: node src/monitor.mjs
+
+      - name: Salvar histórico, links e painel atualizados no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/index.html voos-maceio.html README.md config.json
+          if git diff --staged --quiet; then
+            echo "Nenhuma alteração para salvar."
+          else
+            git commit -m "chore: atualizar preços dos voos [skip ci]"
+            git pull --rebase --autostash origin "${{ github.ref_name }}" || true
+            git push
+          fi

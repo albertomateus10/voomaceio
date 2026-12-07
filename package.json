@@ -1,0 +1,20 @@
+{
+  "name": "voomaceio",
+  "version": "1.0.0",
+  "description": "Monitor automático de preços e links diretos pré-selecionados para os voos GOL POA <-> MCZ (09/03/2027 e 25/03/2027).",
+  "type": "module",
+  "scripts": {
+    "start": "node src/monitor.mjs",
+    "check": "node src/monitor.mjs",
+    "open": "node src/monitor.mjs --open-only",
+    "html": "node src/monitor.mjs --render-only",
+    "discover": "node src/monitor.mjs --discover",
+    "test-alert": "node src/monitor.mjs --force-alert"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

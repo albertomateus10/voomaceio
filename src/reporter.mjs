@@ -1,0 +1,654 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+function fmtBrl(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  return `R$ ${value.toLocaleString('pt-BR')}`;
+}
+
+function fmtDateTimeBr(iso) {
+  return new Date(iso).toLocaleString('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export async function readHistory(historyPath) {
+  try {
+    const raw = await fs.readFile(historyPath, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveDataFiles(rootDir, snapshot, history) {
+  const dataDir = path.join(rootDir, 'data');
+  await fs.mkdir(dataDir, { recursive: true });
+
+  const entry = {
+    checkedAt: snapshot.checkedAt,
+    roundTripBrl: snapshot.roundTrip.lowestPriceBrl,
+    roundTripGolBrl: snapshot.roundTrip.golDirectPriceBrl,
+    outboundBrl: snapshot.outbound.lowestPriceBrl,
+    outboundGolBrl: snapshot.outbound.golDirectPriceBrl,
+    returnBrl: snapshot.returnFlight.lowestPriceBrl,
+    returnGolBrl: snapshot.returnFlight.golDirectPriceBrl,
+    separateTotalBrl: snapshot.separateTotalBrl,
+    bestTotalBrl: snapshot.bestTotalBrl,
+    bestMode: snapshot.bestMode,
+  };
+
+  const updatedHistory = [...history, entry].slice(-500);
+
+  await fs.writeFile(
+    path.join(dataDir, 'latest.json'),
+    JSON.stringify({ ...snapshot, historyCount: updatedHistory.length }, null, 2),
+    'utf8'
+  );
+
+  await fs.writeFile(
+    path.join(dataDir, 'history.json'),
+    JSON.stringify(updatedHistory, null, 2),
+    'utf8'
+  );
+
+  return updatedHistory;
+}
+
+function buildStatusMarkdown(snapshot, history, config) {
+  const minRoundTrip = Math.min(...history.map((h) => h.roundTripBrl));
+  const minOutbound = Math.min(...history.map((h) => h.outboundBrl));
+  const minReturn = Math.min(...history.map((h) => h.returnBrl));
+  const minBestTotal = Math.min(...history.map((h) => h.bestTotalBrl));
+
+  const outDiffFromPrint = snapshot.outbound.lowestPriceBrl - config.outbound.referencePriceBrl;
+  const outDiffText =
+    outDiffFromPrint === 0
+      ? 'Igual ao print (R$ 823)'
+      : outDiffFromPrint < 0
+      ? `📉 ${fmtBrl(Math.abs(outDiffFromPrint))} abaixo do print`
+      : `📈 ${fmtBrl(outDiffFromPrint)} acima do print`;
+
+  return [
+    '<!-- STATUS_VOOS_INICIO -->',
+    `> **Última verificação:** ${fmtDateTimeBr(snapshot.checkedAt)} (horário de Brasília) · **Melhor opção agora:** ${snapshot.bestMode} (**${fmtBrl(snapshot.bestTotalBrl)}**)`,
+    '',
+    '### Links Diretos (Voos Já Selecionados — 1 Clique)',
+    '',
+    `- ✈️ **[Abrir Ida + Volta Juntos Já Selecionados no Google Voos](${snapshot.roundTrip.bookingUrl})** — **${fmtBrl(snapshot.roundTrip.lowestPriceBrl)}**`,
+    `- 🛫 **[Abrir Só Ida Já Selecionada (Ter 09/03 · 05:45 → 12:10)](${snapshot.outbound.bookingUrl})** — **${fmtBrl(snapshot.outbound.lowestPriceBrl)}**`,
+    `- 🛬 **[Abrir Só Volta Já Selecionada (Qui 25/03 · 17:50 → 23:45)](${snapshot.returnFlight.bookingUrl})** — **${fmtBrl(snapshot.returnFlight.lowestPriceBrl)}**`,
+    '',
+    '### Tabela de Preços Atuais',
+    '',
+    '| Trecho / Modalidade | Voo Fixo (GOL · Econômica) | Preço Atual (Menor) | Direto na GOL | Menor Histórico | Referência |',
+    '|---|---|---:|---:|---:|---|',
+    `| **Ida + Volta juntos** | 09/03 (05:45→12:10) + 25/03 (17:50→23:45) | **${fmtBrl(snapshot.roundTrip.lowestPriceBrl)}** | ${fmtBrl(snapshot.roundTrip.golDirectPriceBrl)} | ${fmtBrl(minRoundTrip)} | Melhor total: ${fmtBrl(minBestTotal)} |`,
+    `| **Só Ida (POA → MCZ)** | Ter 09/03/2027 · 05:45–12:10 (G3 1241 / G3 1668) | **${fmtBrl(snapshot.outbound.lowestPriceBrl)}** | ${fmtBrl(snapshot.outbound.golDirectPriceBrl)} | ${fmtBrl(minOutbound)} | ${outDiffText} |`,
+    `| **Só Volta (MCZ → POA)** | Qui 25/03/2027 · 17:50–23:45 (G3 2079 / G3 2092) | **${fmtBrl(snapshot.returnFlight.lowestPriceBrl)}** | ${fmtBrl(snapshot.returnFlight.golDirectPriceBrl)} | ${fmtBrl(minReturn)} | Soma separada: ${fmtBrl(snapshot.separateTotalBrl)} |`,
+    '<!-- STATUS_VOOS_FIM -->',
+  ].join('\n');
+}
+
+export async function updateReadmeStatus(rootDir, snapshot, history, config) {
+  const readmePath = path.join(rootDir, 'README.md');
+  let content;
+  try {
+    content = await fs.readFile(readmePath, 'utf8');
+  } catch {
+    return;
+  }
+
+  const block = buildStatusMarkdown(snapshot, history, config);
+  const regex = /<!-- STATUS_VOOS_INICIO -->[\s\S]*?<!-- STATUS_VOOS_FIM -->/;
+  if (regex.test(content)) {
+    const updated = content.replace(regex, block);
+    await fs.writeFile(readmePath, updated, 'utf8');
+  }
+}
+
+function buildChartSvg(history) {
+  const points = history.slice(-30);
+  if (points.length === 0) return '';
+
+  const width = 760;
+  const height = 200;
+  const padX = 48;
+  const padY = 24;
+  const values = points.flatMap((p) => [p.bestTotalBrl, p.outboundBrl, p.returnBrl]);
+  const minVal = Math.min(...values) * 0.95;
+  const maxVal = Math.max(...values) * 1.05;
+  const range = Math.max(maxVal - minVal, 50);
+
+  const mapX = (idx) =>
+    points.length === 1
+      ? width / 2
+      : padX + (idx / (points.length - 1)) * (width - padX * 2);
+  const mapY = (val) =>
+    height - padY - ((val - minVal) / range) * (height - padY * 2);
+
+  const makeLine = (getter, color) => {
+    const coords = points.map((p, i) => `${mapX(i).toFixed(1)},${mapY(getter(p)).toFixed(1)}`);
+    const dots = points
+      .map(
+        (p, i) =>
+          `<circle cx="${mapX(i).toFixed(1)}" cy="${mapY(getter(p)).toFixed(1)}" r="3.5" fill="${color}"><title>${escapeHtml(fmtDateTimeBr(p.checkedAt))}: ${escapeHtml(fmtBrl(getter(p)))}</title></circle>`
+      )
+      .join('');
+    return `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${coords.join(' ')}" />${dots}`;
+  };
+
+  return `
+  <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Histórico de preços">
+    <line x1="${padX}" y1="${padY}" x2="${padX}" y2="${height - padY}" stroke="#334155" stroke-width="1" />
+    <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="#334155" stroke-width="1" />
+    <text x="8" y="${padY + 6}" fill="#94a3b8" font-size="11">${escapeHtml(fmtBrl(Math.round(maxVal)))}</text>
+    <text x="8" y="${height - padY}" fill="#94a3b8" font-size="11">${escapeHtml(fmtBrl(Math.round(minVal)))}</text>
+    ${makeLine((p) => p.bestTotalBrl, '#38bdf8')}
+    ${makeLine((p) => p.returnBrl, '#f59e0b')}
+    ${makeLine((p) => p.outboundBrl, '#22c55e')}
+  </svg>`;
+}
+
+function renderSegmentCard(seg) {
+  return `
+    <div class="segment">
+      <div class="seg-top">
+        <span class="seg-flight">✈️ Voo ${escapeHtml(seg.flightNumber)} · ${escapeHtml(seg.aircraft)}</span>
+        <span class="seg-dur">${escapeHtml(seg.duration)}</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-time">${escapeHtml(seg.departureTime)}</span>
+        <span class="seg-airport"><strong>${escapeHtml(seg.fromCode)}</strong> — ${escapeHtml(seg.fromName)}</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-time">${escapeHtml(seg.arrivalTime)}</span>
+        <span class="seg-airport"><strong>${escapeHtml(seg.toCode)}</strong> — ${escapeHtml(seg.toName)}</span>
+      </div>
+    </div>`;
+}
+
+function renderFlightTimelineCard(titleIcon, flightCfg, flightSnap, badgeText) {
+  const segmentsHtml = (flightCfg.segments || []).map(renderSegmentCard);
+  const layoverHtml = flightCfg.layover
+    ? `<div class="layover">⏳ <strong>Conexão em ${escapeHtml(flightCfg.layover.city)} (${escapeHtml(flightCfg.layover.airportCode)}):</strong> ${escapeHtml(flightCfg.layover.duration)} (${escapeHtml(flightCfg.layover.window)})</div>`
+    : '';
+
+  const timelineBody =
+    segmentsHtml.length >= 2
+      ? `${segmentsHtml[0]}${layoverHtml}${segmentsHtml.slice(1).join('')}`
+      : segmentsHtml.join('');
+
+  const options = flightSnap.bookingOptions || [];
+  const optionsHtml =
+    options.length > 0
+      ? `<div class="options-box">
+          <div class="options-title">Opções de reserva encontradas:</div>
+          <div class="options-list">
+            ${options
+              .map(
+                (o) =>
+                  `<span class="opt-pill"><strong>${escapeHtml(o.provider)}:</strong> ${escapeHtml(fmtBrl(o.price))}</span>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      : '';
+
+  return `
+    <div class="flight-box">
+      <div class="flight-head">
+        <div>
+          <h2>${titleIcon} ${escapeHtml(flightCfg.label)}</h2>
+          <div class="flight-times">${escapeHtml(flightCfg.departureTime)} ${escapeHtml(flightCfg.from)} → ${escapeHtml(flightCfg.arrivalTime)} ${escapeHtml(flightCfg.to)}</div>
+          <div class="meta">GOL · Econômica · Duração total: <strong>${escapeHtml(flightCfg.duration)}</strong> · ${escapeHtml(flightCfg.stopsText)}</div>
+        </div>
+        <div class="flight-price-tag">
+          <div class="tag-label">${escapeHtml(badgeText)}</div>
+          <div class="tag-value">${escapeHtml(fmtBrl(flightSnap.lowestPriceBrl))}</div>
+          <div class="tag-sub">GOL direto: ${escapeHtml(fmtBrl(flightSnap.golDirectPriceBrl))}</div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        ${timelineBody}
+      </div>
+
+      <div class="flight-extras">
+        <div>🧳 <strong>Bagagem:</strong> ${escapeHtml(flightCfg.baggage || '1 bagagem de mão incluída')}</div>
+        <div>💺 <strong>A bordo:</strong> ${escapeHtml(flightCfg.amenities || 'GOL Econômica')}</div>
+      </div>
+
+      ${optionsHtml}
+
+      <a class="btn-inline" href="${escapeHtml(flightSnap.bookingUrl)}" target="_blank" rel="noopener">
+        Abrir este voo já selecionado no Google Voos ↗
+      </a>
+    </div>`;
+}
+
+export async function writeDashboardHtml(rootDir, snapshot, history, config) {
+  const docsDir = path.join(rootDir, 'docs');
+  await fs.mkdir(docsDir, { recursive: true });
+
+  const minBest = Math.min(...history.map((h) => h.bestTotalBrl));
+  const minOut = Math.min(...history.map((h) => h.outboundBrl));
+  const minRet = Math.min(...history.map((h) => h.returnBrl));
+  const recentRows = [...history]
+    .reverse()
+    .slice(0, 20)
+    .map(
+      (h) => `
+      <tr>
+        <td>${escapeHtml(fmtDateTimeBr(h.checkedAt))}</td>
+        <td><strong>${escapeHtml(fmtBrl(h.roundTripBrl))}</strong></td>
+        <td>${escapeHtml(fmtBrl(h.outboundBrl))}</td>
+        <td>${escapeHtml(fmtBrl(h.returnBrl))}</td>
+        <td>${escapeHtml(fmtBrl(h.separateTotalBrl))}</td>
+        <td><span class="badge">${escapeHtml(fmtBrl(h.bestTotalBrl))}</span></td>
+      </tr>`
+    )
+    .join('');
+
+  const whatsappSummary = [
+    `✈️ *Voos GOL — Porto Alegre (POA) ↔ Maceió (MCZ)*`,
+    `📅 *09/03/2027 a 25/03/2027 (16 dias)* · Econômica (por adulto)`,
+    ``,
+    `🛫 *Ida (Ter 09/03/2027):* 05:45 POA → 12:10 MCZ (6h 25 min)`,
+    `• G3 1241: 05:45 POA → 07:40 GRU (1h 55 min)`,
+    `• Conexão em Guarulhos (GRU): 1h 40 min`,
+    `• G3 1668: 09:20 GRU → 12:10 MCZ (2h 50 min)`,
+    `• Preço agora: ${fmtBrl(snapshot.outbound.lowestPriceBrl)} (GOL direto: ${fmtBrl(snapshot.outbound.golDirectPriceBrl)})`,
+    ``,
+    `🛬 *Volta (Qui 25/03/2027):* 17:50 MCZ → 23:45 POA (5h 55 min)`,
+    `• G3 2079: 17:50 MCZ → 20:35 GIG (2h 45 min)`,
+    `• Conexão no Galeão (GIG): 1h`,
+    `• G3 2092: 21:35 GIG → 23:45 POA (2h 10 min)`,
+    `• Preço agora: ${fmtBrl(snapshot.returnFlight.lowestPriceBrl)} (GOL direto: ${fmtBrl(snapshot.returnFlight.golDirectPriceBrl)})`,
+    ``,
+    `💰 *Ida + Volta juntos:* ${fmtBrl(snapshot.roundTrip.lowestPriceBrl)}`,
+    `🏆 *Melhor combinação agora:* ${snapshot.bestMode} (${fmtBrl(snapshot.bestTotalBrl)})`,
+    ``,
+    `🔗 *Abrir os dois voos já selecionados:*`,
+    snapshot.roundTrip.bookingUrl,
+  ].join('\n');
+
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(config.title)}</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #162033;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 48px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    .trip-meta { color: #cbd5e1; font-size: 0.96rem; font-weight: 500; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+    .cta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 0 0 20px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      text-align: center;
+      padding: 13px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #0f172a;
+      background: var(--blue);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.secondary { background: #e2e8f0; color: #0f172a; }
+    .btn.whatsapp { background: #16a34a; color: #fff; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+    .card .label { color: var(--muted); font-size: 0.83rem; }
+    .card .value { font-size: 1.55rem; font-weight: 800; margin: 4px 0; }
+    .card .meta { color: var(--muted); font-size: 0.81rem; }
+    .flights {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .flight-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .flight-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .flight-box h2 { margin: 0 0 6px; font-size: 1.02rem; color: #fdba74; }
+    .flight-times { font-size: 1.25rem; font-weight: 800; }
+    .meta { color: var(--muted); font-size: 0.86rem; }
+    .flight-price-tag {
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      text-align: right;
+      min-width: 120px;
+    }
+    .tag-label { font-size: 0.74rem; color: #fdba74; text-transform: uppercase; letter-spacing: 0.03em; }
+    .tag-value { font-size: 1.25rem; font-weight: 800; color: #fff; }
+    .tag-sub { font-size: 0.75rem; color: var(--muted); }
+    .timeline { display: flex; flex-direction: column; gap: 10px; }
+    .segment {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .seg-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--blue);
+      font-weight: 700;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .seg-dur { color: #cbd5e1; font-weight: 600; }
+    .seg-row {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      font-size: 0.9rem;
+      margin: 3px 0;
+    }
+    .seg-time {
+      font-weight: 800;
+      min-width: 46px;
+      color: #fff;
+    }
+    .seg-airport { color: #cbd5e1; }
+    .layover {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    .flight-extras {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .options-box { font-size: 0.82rem; }
+    .options-title { color: var(--muted); margin-bottom: 6px; }
+    .options-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .opt-pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: #e2e8f0;
+    }
+    .btn-inline {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-top: auto;
+    }
+    .btn-inline:hover { background: rgba(56, 189, 248, 0.22); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .legend { display: flex; gap: 18px; font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .chart-svg { width: 100%; height: auto; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    .badge {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--blue);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✈️ ${escapeHtml(config.title)}</h1>
+      <div class="trip-meta">📅 09/03/2027 a 25/03/2027 (16 dias) · GOL · Econômica · Preços por passageiro adulto</div>
+      <div class="subtitle">
+        Última consulta registrada: ${escapeHtml(fmtDateTimeBr(snapshot.checkedAt))} (Brasília) · Melhor opção na consulta: <strong>${escapeHtml(snapshot.bestMode)}</strong> (${escapeHtml(fmtBrl(snapshot.bestTotalBrl))})
+      </div>
+    </header>
+
+    <div class="cta-grid">
+      <a class="btn primary" href="${escapeHtml(snapshot.roundTrip.bookingUrl)}" target="_blank" rel="noopener">
+        ✈️ Ver Preço ao Vivo: Ida + Volta (${escapeHtml(fmtBrl(snapshot.roundTrip.lowestPriceBrl))})
+      </a>
+      <a class="btn" href="${escapeHtml(snapshot.outbound.bookingUrl)}" target="_blank" rel="noopener">
+        🛫 Ver Só Ida 09/03 (${escapeHtml(fmtBrl(snapshot.outbound.lowestPriceBrl))})
+      </a>
+      <a class="btn secondary" href="${escapeHtml(snapshot.returnFlight.bookingUrl)}" target="_blank" rel="noopener">
+        🛬 Ver Só Volta 25/03 (${escapeHtml(fmtBrl(snapshot.returnFlight.lowestPriceBrl))})
+      </a>
+      <button class="btn whatsapp" id="copyWhatsappBtn" type="button">
+        📲 Copiar Resumo para WhatsApp
+      </button>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="label">Melhor Total (Ida + Volta)</div>
+        <div class="value">${escapeHtml(fmtBrl(snapshot.bestTotalBrl))}</div>
+        <div class="meta">Menor já visto: ${escapeHtml(fmtBrl(minBest))}</div>
+      </div>
+      <div class="card">
+        <div class="label">Ida + Volta Juntos</div>
+        <div class="value">${escapeHtml(fmtBrl(snapshot.roundTrip.lowestPriceBrl))}</div>
+        <div class="meta">Direto na GOL: ${escapeHtml(fmtBrl(snapshot.roundTrip.golDirectPriceBrl))}</div>
+      </div>
+      <div class="card">
+        <div class="label">Só Ida (09/03/2027)</div>
+        <div class="value">${escapeHtml(fmtBrl(snapshot.outbound.lowestPriceBrl))}</div>
+        <div class="meta">Print inicial: ${escapeHtml(fmtBrl(config.outbound.referencePriceBrl))} · Mín: ${escapeHtml(fmtBrl(minOut))}</div>
+      </div>
+      <div class="card">
+        <div class="label">Só Volta (25/03/2027)</div>
+        <div class="value">${escapeHtml(fmtBrl(snapshot.returnFlight.lowestPriceBrl))}</div>
+        <div class="meta">Direto GOL: ${escapeHtml(fmtBrl(snapshot.returnFlight.golDirectPriceBrl))} · Mín: ${escapeHtml(fmtBrl(minRet))}</div>
+      </div>
+    </div>
+
+    <div class="flights">
+      ${renderFlightTimelineCard('🛫', config.outbound, snapshot.outbound, 'Só Ida')}
+      ${renderFlightTimelineCard('🛬', config.return, snapshot.returnFlight, 'Só Volta')}
+    </div>
+
+    <div class="panel">
+      <h2 style="margin-top:0;">📈 Evolução dos Preços (últimas 30 verificações)</h2>
+      <div class="legend">
+        <span><span class="dot" style="background:#38bdf8"></span>Melhor Total (Ida + Volta)</span>
+        <span><span class="dot" style="background:#22c55e"></span>Só Ida (09/03)</span>
+        <span><span class="dot" style="background:#f59e0b"></span>Só Volta (25/03)</span>
+      </div>
+      ${buildChartSvg(history)}
+    </div>
+
+    <div class="panel">
+      <h2 style="margin-top:0;">🕒 Histórico Recente</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Data / Hora</th>
+            <th>Ida + Volta</th>
+            <th>Só Ida</th>
+            <th>Só Volta</th>
+            <th>Soma Separada</th>
+            <th>Melhor Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${recentRows}
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Dica: os botões acima abrem o Google Voos com esses dois voos já selecionados para conferir o preço em tempo real antes de comprar.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('copyWhatsappBtn');
+      var text = ${JSON.stringify(whatsappSummary)};
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = '✅ Resumo copiado! Cole no WhatsApp';
+            setTimeout(function () { btn.textContent = '📲 Copiar Resumo para WhatsApp'; }, 3000);
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+      function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          btn.textContent = '✅ Resumo copiado! Cole no WhatsApp';
+          setTimeout(function () { btn.textContent = '📲 Copiar Resumo para WhatsApp'; }, 3000);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>`;
+
+  await fs.writeFile(path.join(docsDir, 'index.html'), html, 'utf8');
+  await fs.writeFile(path.join(rootDir, 'voos-maceio.html'), html, 'utf8');
+}
+
+export async function writeGitHubSummary(snapshot, evaluation) {
+  const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryFile) return;
+
+  const lines = [
+    `## ✈️ Monitor de Voos GOL — POA ↔ MCZ`,
+    `Verificado em: **${fmtDateTimeBr(snapshot.checkedAt)}**`,
+    '',
+    `| Modalidade | Preço Atual | Direto GOL | Abrir no Google Voos (Já Selecionado) |`,
+    `|---|---:|---:|---|`,
+    `| **Ida + Volta juntos** | **${fmtBrl(snapshot.roundTrip.lowestPriceBrl)}** | ${fmtBrl(snapshot.roundTrip.golDirectPriceBrl)} | [Abrir Ida + Volta](${snapshot.roundTrip.bookingUrl}) |`,
+    `| **Só Ida (09/03 · 05:45→12:10)** | **${fmtBrl(snapshot.outbound.lowestPriceBrl)}** | ${fmtBrl(snapshot.outbound.golDirectPriceBrl)} | [Abrir Só Ida](${snapshot.outbound.bookingUrl}) |`,
+    `| **Só Volta (25/03 · 17:50→23:45)** | **${fmtBrl(snapshot.returnFlight.lowestPriceBrl)}** | ${fmtBrl(snapshot.returnFlight.golDirectPriceBrl)} | [Abrir Só Volta](${snapshot.returnFlight.bookingUrl}) |`,
+    '',
+    `**Melhor opção agora:** ${snapshot.bestMode} (**${fmtBrl(snapshot.bestTotalBrl)}**)`,
+    '',
+    evaluation.shouldAlert
+      ? `🚨 **Alerta disparado:** ${evaluation.reasons.join(' | ')}`
+      : `✅ Nenhuma queda suficiente para alerta nesta verificação.`,
+    '',
+  ].join('\n');
+
+  await fs.appendFile(summaryFile, lines + '\n', 'utf8');
+}

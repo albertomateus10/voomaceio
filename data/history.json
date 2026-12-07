@@ -1,0 +1,38 @@
+[
+  {
+    "checkedAt": "2026-12-07T16:22:04.502Z",
+    "roundTripBrl": 1824,
+    "roundTripGolBrl": 1824,
+    "outboundBrl": 803,
+    "outboundGolBrl": 823,
+    "returnBrl": 995,
+    "returnGolBrl": 1001,
+    "separateTotalBrl": 1798,
+    "bestTotalBrl": 1798,
+    "bestMode": "Passagens separadas (Só Ida + Só Volta)"
+  },
+  {
+    "checkedAt": "2026-12-07T16:25:46.374Z",
+    "roundTripBrl": 1824,
+    "roundTripGolBrl": 1824,
+    "outboundBrl": 823,
+    "outboundGolBrl": 823,
+    "returnBrl": 1001,
+    "returnGolBrl": 1001,
+    "separateTotalBrl": 1824,
+    "bestTotalBrl": 1824,
+    "bestMode": "Ida + Volta juntos"
+  },
+  {
+    "checkedAt": "2026-12-07T16:26:03.623Z",
+    "roundTripBrl": 1824,
+    "roundTripGolBrl": 1824,
+    "outboundBrl": 803,
+    "outboundGolBrl": 823,
+    "returnBrl": 1001,
+    "returnGolBrl": 1001,
+    "separateTotalBrl": 1804,
+    "bestTotalBrl": 1804,
+    "bestMode": "Passagens separadas (Só Ida + Só Volta)"
+  }
+]

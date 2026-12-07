@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor de Voos GOL — Porto Alegre (POA) ↔ Maceió (MCZ)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #162033;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 48px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    .trip-meta { color: #cbd5e1; font-size: 0.96rem; font-weight: 500; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+    .cta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 0 0 20px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      text-align: center;
+      padding: 13px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #0f172a;
+      background: var(--blue);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.secondary { background: #e2e8f0; color: #0f172a; }
+    .btn.whatsapp { background: #16a34a; color: #fff; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+    .card .label { color: var(--muted); font-size: 0.83rem; }
+    .card .value { font-size: 1.55rem; font-weight: 800; margin: 4px 0; }
+    .card .meta { color: var(--muted); font-size: 0.81rem; }
+    .flights {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .flight-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .flight-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .flight-box h2 { margin: 0 0 6px; font-size: 1.02rem; color: #fdba74; }
+    .flight-times { font-size: 1.25rem; font-weight: 800; }
+    .meta { color: var(--muted); font-size: 0.86rem; }
+    .flight-price-tag {
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      text-align: right;
+      min-width: 120px;
+    }
+    .tag-label { font-size: 0.74rem; color: #fdba74; text-transform: uppercase; letter-spacing: 0.03em; }
+    .tag-value { font-size: 1.25rem; font-weight: 800; color: #fff; }
+    .tag-sub { font-size: 0.75rem; color: var(--muted); }
+    .timeline { display: flex; flex-direction: column; gap: 10px; }
+    .segment {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .seg-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--blue);
+      font-weight: 700;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .seg-dur { color: #cbd5e1; font-weight: 600; }
+    .seg-row {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      font-size: 0.9rem;
+      margin: 3px 0;
+    }
+    .seg-time {
+      font-weight: 800;
+      min-width: 46px;
+      color: #fff;
+    }
+    .seg-airport { color: #cbd5e1; }
+    .layover {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    .flight-extras {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .options-box { font-size: 0.82rem; }
+    .options-title { color: var(--muted); margin-bottom: 6px; }
+    .options-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .opt-pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: #e2e8f0;
+    }
+    .btn-inline {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-top: auto;
+    }
+    .btn-inline:hover { background: rgba(56, 189, 248, 0.22); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .legend { display: flex; gap: 18px; font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .chart-svg { width: 100%; height: auto; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    .badge {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--blue);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✈️ Monitor de Voos GOL — Porto Alegre (POA) ↔ Maceió (MCZ)</h1>
+      <div class="trip-meta">📅 09/03/2027 a 25/03/2027 (16 dias) · GOL · Econômica · Preços por passageiro adulto</div>
+      <div class="subtitle">
+        Última consulta registrada: 07/12/2026, 13:26 (Brasília) · Melhor opção na consulta: <strong>Passagens separadas (Só Ida + Só Volta)</strong> (R$ 1.804)
+      </div>
+    </header>
+
+    <div class="cta-grid">
+      <a class="btn primary" href="https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&amp;hl=pt-BR&amp;gl=BR&amp;curr=BRL" target="_blank" rel="noopener">
+        ✈️ Ver Preço ao Vivo: Ida + Volta (R$ 1.824)
+      </a>
+      <a class="btn" href="https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaQAFIAXABggELCP___________wGYAQI&amp;hl=pt-BR&amp;gl=BR&amp;curr=BRL" target="_blank" rel="noopener">
+        🛫 Ver Só Ida 09/03 (R$ 803)
+      </a>
+      <a class="btn secondary" href="https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTI1IiAKA01DWhIKMjAyNy0wMy0yNRoDR0lHKgJHMzIEMjA3OSIgCgNHSUcSCjIwMjctMDMtMjUaA1BPQSoCRzMyBDIwOTIyAkczagcIARIDTUNacgcIARIDUE9BQAFIAXABggELCP___________wGYAQI&amp;hl=pt-BR&amp;gl=BR&amp;curr=BRL" target="_blank" rel="noopener">
+        🛬 Ver Só Volta 25/03 (R$ 1.001)
+      </a>
+      <button class="btn whatsapp" id="copyWhatsappBtn" type="button">
+        📲 Copiar Resumo para WhatsApp
+      </button>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="label">Melhor Total (Ida + Volta)</div>
+        <div class="value">R$ 1.804</div>
+        <div class="meta">Menor já visto: R$ 1.798</div>
+      </div>
+      <div class="card">
+        <div class="label">Ida + Volta Juntos</div>
+        <div class="value">R$ 1.824</div>
+        <div class="meta">Direto na GOL: R$ 1.824</div>
+      </div>
+      <div class="card">
+        <div class="label">Só Ida (09/03/2027)</div>
+        <div class="value">R$ 803</div>
+        <div class="meta">Print inicial: R$ 823 · Mín: R$ 803</div>
+      </div>
+      <div class="card">
+        <div class="label">Só Volta (25/03/2027)</div>
+        <div class="value">R$ 1.001</div>
+        <div class="meta">Direto GOL: R$ 1.001 · Mín: R$ 995</div>
+      </div>
+    </div>
+
+    <div class="flights">
+      
+    <div class="flight-box">
+      <div class="flight-head">
+        <div>
+          <h2>🛫 Ida — Terça, 09/03/2027</h2>
+          <div class="flight-times">05:45 POA → 12:10 MCZ</div>
+          <div class="meta">GOL · Econômica · Duração total: <strong>6h 25 min</strong> · 1 parada (1h 40 min em GRU)</div>
+        </div>
+        <div class="flight-price-tag">
+          <div class="tag-label">Só Ida</div>
+          <div class="tag-value">R$ 803</div>
+          <div class="tag-sub">GOL direto: R$ 823</div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        
+    <div class="segment">
+      <div class="seg-top">
+        <span class="seg-flight">✈️ Voo G3 1241 · Boeing 737MAX 8</span>
+        <span class="seg-dur">1h 55 min</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-time">05:45</span>
+        <span class="seg-airport"><strong>POA</strong> — Aeroporto Internacional de Porto Alegre - Salgado Filho</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-time">07:40</span>
+        <span class="seg-airport"><strong>GRU</strong> — Aeroporto Internacional de São Paulo/Guarulhos</span>
+      </div>
+    </div><div class="layover">⏳ <strong>Conexão em São Paulo (Guarulhos) (GRU):</strong> 1h 40 min (07:40 – 09:20)</div>
+    <div class="segment">
+      <div class="seg-top">
+        <span class="seg-flight">✈️ Voo G3 1668 · Boeing 737</span>
+        <span class="seg-dur">2h 50 min</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-time">09:20</span>
+        <span class="seg-airport"><strong>GRU</strong> — Aeroporto Internacional de São Paulo/Guarulhos</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-time">12:10</span>
+        <span class="seg-airport"><strong>MCZ</strong> — Aeroporto Internacional de Maceió - Zumbi dos Palmares</span>
+      </div>
+    </div>
+      </div>
+
+      <div class="flight-extras">
+        <div>🧳 <strong>Bagagem:</strong> 1 bagagem de mão (10 kg) + 1 item pessoal incluídos · Bagagem despachada cobrada à parte</div>
+        <div>💺 <strong>A bordo:</strong> Espaço 76 cm · Saída USB no assento · Streaming de mídia · Wi-Fi a bordo (cobrado à parte)</div>
+      </div>
+
+      <div class="options-box">
+          <div class="options-title">Opções de reserva encontradas:</div>
+          <div class="options-list">
+            <span class="opt-pill"><strong>Gol (Companhia aérea):</strong> R$ 823</span><span class="opt-pill"><strong>maxmilhas:</strong> R$ 803</span><span class="opt-pill"><strong>Decolar:</strong> R$ 896</span><span class="opt-pill"><strong>OurTrip:</strong> R$ 818</span><span class="opt-pill"><strong>Trip.com:</strong> R$ 966</span>
+          </div>
+        </div>
+
+      <a class="btn-inline" href="https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaQAFIAXABggELCP___________wGYAQI&amp;hl=pt-BR&amp;gl=BR&amp;curr=BRL" target="_blank" rel="noopener">
+        Abrir este voo já selecionado no Google Voos ↗
+      </a>
+    </div>
+      
+    <div class="flight-box">
+      <div class="flight-head">
+        <div>
+          <h2>🛬 Volta — Quinta, 25/03/2027</h2>
+          <div class="flight-times">17:50 MCZ → 23:45 POA</div>
+          <div class="meta">GOL · Econômica · Duração total: <strong>5h 55 min</strong> · 1 parada (1h em GIG)</div>
+        </div>
+        <div class="flight-price-tag">
+          <div class="tag-label">Só Volta</div>
+          <div class="tag-value">R$ 1.001</div>
+          <div class="tag-sub">GOL direto: R$ 1.001</div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        
+    <div class="segment">
+      <div class="seg-top">
+        <span class="seg-flight">✈️ Voo G3 2079 · Boeing 737MAX 8</span>
+        <span class="seg-dur">2h 45 min</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-time">17:50</span>
+        <span class="seg-airport"><strong>MCZ</strong> — Aeroporto Internacional de Maceió - Zumbi dos Palmares</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-time">20:35</span>
+        <span class="seg-airport"><strong>GIG</strong> — Aeroporto Internacional do Rio de Janeiro - Galeão</span>
+      </div>
+    </div><div class="layover">⏳ <strong>Conexão em Rio de Janeiro (Galeão) (GIG):</strong> 1h (20:35 – 21:35)</div>
+    <div class="segment">
+      <div class="seg-top">
+        <span class="seg-flight">✈️ Voo G3 2092 · Boeing 737MAX 8</span>
+        <span class="seg-dur">2h 10 min</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-time">21:35</span>
+        <span class="seg-airport"><strong>GIG</strong> — Aeroporto Internacional do Rio de Janeiro - Galeão</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-time">23:45</span>
+        <span class="seg-airport"><strong>POA</strong> — Aeroporto Internacional de Porto Alegre - Salgado Filho</span>
+      </div>
+    </div>
+      </div>
+
+      <div class="flight-extras">
+        <div>🧳 <strong>Bagagem:</strong> 1 bagagem de mão (10 kg) + 1 item pessoal incluídos · Bagagem despachada cobrada à parte</div>
+        <div>💺 <strong>A bordo:</strong> Espaço 76 cm · Saída USB no assento · Streaming de mídia · Wi-Fi a bordo (cobrado à parte)</div>
+      </div>
+
+      <div class="options-box">
+          <div class="options-title">Opções de reserva encontradas:</div>
+          <div class="options-list">
+            <span class="opt-pill"><strong>Gol (Companhia aérea):</strong> R$ 1.001</span>
+          </div>
+        </div>
+
+      <a class="btn-inline" href="https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTI1IiAKA01DWhIKMjAyNy0wMy0yNRoDR0lHKgJHMzIEMjA3OSIgCgNHSUcSCjIwMjctMDMtMjUaA1BPQSoCRzMyBDIwOTIyAkczagcIARIDTUNacgcIARIDUE9BQAFIAXABggELCP___________wGYAQI&amp;hl=pt-BR&amp;gl=BR&amp;curr=BRL" target="_blank" rel="noopener">
+        Abrir este voo já selecionado no Google Voos ↗
+      </a>
+    </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin-top:0;">📈 Evolução dos Preços (últimas 30 verificações)</h2>
+      <div class="legend">
+        <span><span class="dot" style="background:#38bdf8"></span>Melhor Total (Ida + Volta)</span>
+        <span><span class="dot" style="background:#22c55e"></span>Só Ida (09/03)</span>
+        <span><span class="dot" style="background:#f59e0b"></span>Só Volta (25/03)</span>
+      </div>
+      
+  <svg viewBox="0 0 760 200" class="chart-svg" role="img" aria-label="Histórico de preços">
+    <line x1="48" y1="24" x2="48" y2="176" stroke="#334155" stroke-width="1" />
+    <line x1="48" y1="176" x2="712" y2="176" stroke="#334155" stroke-width="1" />
+    <text x="8" y="30" fill="#94a3b8" font-size="11">R$ 1.915</text>
+    <text x="8" y="176" fill="#94a3b8" font-size="11">R$ 763</text>
+    <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="48.0,39.5 380.0,36.0 712.0,38.7" /><circle cx="48.0" cy="39.5" r="3.5" fill="#38bdf8"><title>07/12/2026, 13:22: R$ 1.798</title></circle><circle cx="380.0" cy="36.0" r="3.5" fill="#38bdf8"><title>07/12/2026, 13:25: R$ 1.824</title></circle><circle cx="712.0" cy="38.7" r="3.5" fill="#38bdf8"><title>07/12/2026, 13:26: R$ 1.804</title></circle>
+    <polyline fill="none" stroke="#f59e0b" stroke-width="2.5" points="48.0,145.4 380.0,144.6 712.0,144.6" /><circle cx="48.0" cy="145.4" r="3.5" fill="#f59e0b"><title>07/12/2026, 13:22: R$ 995</title></circle><circle cx="380.0" cy="144.6" r="3.5" fill="#f59e0b"><title>07/12/2026, 13:25: R$ 1.001</title></circle><circle cx="712.0" cy="144.6" r="3.5" fill="#f59e0b"><title>07/12/2026, 13:26: R$ 1.001</title></circle>
+    <polyline fill="none" stroke="#22c55e" stroke-width="2.5" points="48.0,170.7 380.0,168.1 712.0,170.7" /><circle cx="48.0" cy="170.7" r="3.5" fill="#22c55e"><title>07/12/2026, 13:22: R$ 803</title></circle><circle cx="380.0" cy="168.1" r="3.5" fill="#22c55e"><title>07/12/2026, 13:25: R$ 823</title></circle><circle cx="712.0" cy="170.7" r="3.5" fill="#22c55e"><title>07/12/2026, 13:26: R$ 803</title></circle>
+  </svg>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin-top:0;">🕒 Histórico Recente</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Data / Hora</th>
+            <th>Ida + Volta</th>
+            <th>Só Ida</th>
+            <th>Só Volta</th>
+            <th>Soma Separada</th>
+            <th>Melhor Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td>07/12/2026, 13:26</td>
+        <td><strong>R$ 1.824</strong></td>
+        <td>R$ 803</td>
+        <td>R$ 1.001</td>
+        <td>R$ 1.804</td>
+        <td><span class="badge">R$ 1.804</span></td>
+      </tr>
+      <tr>
+        <td>07/12/2026, 13:25</td>
+        <td><strong>R$ 1.824</strong></td>
+        <td>R$ 823</td>
+        <td>R$ 1.001</td>
+        <td>R$ 1.824</td>
+        <td><span class="badge">R$ 1.824</span></td>
+      </tr>
+      <tr>
+        <td>07/12/2026, 13:22</td>
+        <td><strong>R$ 1.824</strong></td>
+        <td>R$ 803</td>
+        <td>R$ 995</td>
+        <td>R$ 1.798</td>
+        <td><span class="badge">R$ 1.798</span></td>
+      </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Dica: os botões acima abrem o Google Voos com esses dois voos já selecionados para conferir o preço em tempo real antes de comprar.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('copyWhatsappBtn');
+      var text = "✈️ *Voos GOL — Porto Alegre (POA) ↔ Maceió (MCZ)*\n📅 *09/03/2027 a 25/03/2027 (16 dias)* · Econômica (por adulto)\n\n🛫 *Ida (Ter 09/03/2027):* 05:45 POA → 12:10 MCZ (6h 25 min)\n• G3 1241: 05:45 POA → 07:40 GRU (1h 55 min)\n• Conexão em Guarulhos (GRU): 1h 40 min\n• G3 1668: 09:20 GRU → 12:10 MCZ (2h 50 min)\n• Preço agora: R$ 803 (GOL direto: R$ 823)\n\n🛬 *Volta (Qui 25/03/2027):* 17:50 MCZ → 23:45 POA (5h 55 min)\n• G3 2079: 17:50 MCZ → 20:35 GIG (2h 45 min)\n• Conexão no Galeão (GIG): 1h\n• G3 2092: 21:35 GIG → 23:45 POA (2h 10 min)\n• Preço agora: R$ 1.001 (GOL direto: R$ 1.001)\n\n💰 *Ida + Volta juntos:* R$ 1.824\n🏆 *Melhor combinação agora:* Passagens separadas (Só Ida + Só Volta) (R$ 1.804)\n\n🔗 *Abrir os dois voos já selecionados:*\nhttps://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&hl=pt-BR&gl=BR&curr=BRL";
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = '✅ Resumo copiado! Cole no WhatsApp';
+            setTimeout(function () { btn.textContent = '📲 Copiar Resumo para WhatsApp'; }, 3000);
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+      function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          btn.textContent = '✅ Resumo copiado! Cole no WhatsApp';
+          setTimeout(function () { btn.textContent = '📲 Copiar Resumo para WhatsApp'; }, 3000);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "checkedAt": "2026-12-07T16:26:03.623Z",
+  "roundTrip": {
+    "label": "Ida + Volta Juntos (09/03/2027 → 25/03/2027)",
+    "source": "search_fallback",
+    "bookingUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&hl=pt-BR&gl=BR&curr=BRL",
+    "valid": true,
+    "lowestPriceBrl": 1824,
+    "golDirectPriceBrl": 1824,
+    "bookingOptions": [
+      {
+        "provider": "Gol (Companhia aérea)",
+        "price": 1824
+      }
+    ]
+  },
+  "outbound": {
+    "label": "Ida — Terça, 09/03/2027",
+    "source": "booking_url",
+    "bookingUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL",
+    "valid": true,
+    "lowestPriceBrl": 803,
+    "golDirectPriceBrl": 823,
+    "bookingOptions": [
+      {
+        "provider": "Gol (Companhia aérea)",
+        "price": 823
+      },
+      {
+        "provider": "maxmilhas",
+        "price": 803
+      },
+      {
+        "provider": "Decolar",
+        "price": 896
+      },
+      {
+        "provider": "OurTrip",
+        "price": 818
+      },
+      {
+        "provider": "Trip.com",
+        "price": 966
+      }
+    ]
+  },
+  "returnFlight": {
+    "label": "Volta — Quinta, 25/03/2027",
+    "source": "booking_url",
+    "bookingUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTI1IiAKA01DWhIKMjAyNy0wMy0yNRoDR0lHKgJHMzIEMjA3OSIgCgNHSUcSCjIwMjctMDMtMjUaA1BPQSoCRzMyBDIwOTIyAkczagcIARIDTUNacgcIARIDUE9BQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL",
+    "valid": true,
+    "lowestPriceBrl": 1001,
+    "golDirectPriceBrl": 1001,
+    "bookingOptions": [
+      {
+        "provider": "Gol (Companhia aérea)",
+        "price": 1001
+      }
+    ]
+  },
+  "separateTotalBrl": 1804,
+  "separateGolBrl": 1824,
+  "bestTotalBrl": 1804,
+  "bestMode": "Passagens separadas (Só Ida + Só Volta)",
+  "historyCount": 3
+}

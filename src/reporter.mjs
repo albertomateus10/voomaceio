@@ -556,13 +556,13 @@ function buildSitesMarkdown(snapshot) {
   const hasPrice = (s) => s.available && typeof s.bestTotalBrl === 'number';
   const rows = sites.map((s, i) => {
     const trophy = i === 0 && hasPrice(s) ? '🏆 ' : '';
-    return `| ${trophy}**${s.name}** | ${fmtBrl(s.roundTripBrl)} | ${fmtBrl(s.outboundBrl)} | ${fmtBrl(s.returnBrl)} | **${fmtBrl(s.bestTotalBrl)}** | ${s.note} | [Abrir](${s.url}) |`;
+    return `| ${trophy}**${s.name}** | ${fmtBrl(s.outboundBrl)} | ${fmtBrl(s.returnBrl)} | **${fmtBrl(s.bestTotalBrl)}** | ${s.note} | [Abrir](${s.url}) |`;
   });
   return [
     '### Comparativo nos Sites (Google Voos · Kayak · VoeGOL · Decolar · Vai de Promo)',
     '',
-    '| Site | Ida + Volta | Só Ida (09/03) | Só Volta (25/03) | Melhor Total | Fonte / Status | Link |',
-    '|---|---:|---:|---:|---:|---|---|',
+    '| Site | Só Ida (09/03) | Só Volta (25/03) | Melhor Total | Fonte / Status | Link |',
+    '|---|---:|---:|---:|---|---|',
     ...rows,
   ].join('\n');
 }
@@ -598,7 +598,6 @@ function buildSitesSection(snapshot) {
       return `
         <tr class="${winner ? 'site-winner' : ''}">
           <td><strong>${escapeHtml(s.name)}</strong> ${winner ? '<span class="win-pill">🏆 Mais barato agora</span>' : ''}</td>
-          <td>${escapeHtml(fmtBrl(s.roundTripBrl))}</td>
           <td>${escapeHtml(fmtBrl(s.outboundBrl))}</td>
           <td>${escapeHtml(fmtBrl(s.returnBrl))}</td>
           <td><strong>${escapeHtml(fmtBrl(s.bestTotalBrl))}</strong>${s.bestLabel ? `<div class="site-note">${escapeHtml(s.bestLabel)}</div>` : ''}</td>
@@ -615,7 +614,6 @@ function buildSitesSection(snapshot) {
         <thead>
           <tr>
             <th>Site</th>
-            <th>Ida + Volta</th>
             <th>Só Ida (09/03)</th>
             <th>Só Volta (25/03)</th>
             <th>Melhor Total</th>

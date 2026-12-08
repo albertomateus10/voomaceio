@@ -2,8 +2,8 @@ name: Monitorar Preços dos Voos GOL (POA ↔ MCZ)
 
 on:
   schedule:
-    # Executa automaticamente de 30 em 30 minutos (48 consultas por dia)
-    - cron: '*/30 * * * *'
+    # Executa de hora em hora no minuto 17 (fora do pico :00/:30 do GitHub Actions)
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       preco_alvo_total:

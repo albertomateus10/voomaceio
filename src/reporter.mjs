@@ -643,7 +643,6 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
       (h) => `
       <tr>
         <td>${escapeHtml(fmtDateTimeBr(h.checkedAt))}</td>
-        <td><strong>${escapeHtml(fmtBrl(h.roundTripBrl))}</strong></td>
         <td>${escapeHtml(fmtBrl(h.outboundBrl))}</td>
         <td>${escapeHtml(fmtBrl(h.returnBrl))}</td>
         <td>${escapeHtml(fmtBrl(h.separateTotalBrl))}</td>
@@ -1065,10 +1064,9 @@ export async function writeDashboardHtml(rootDir, snapshot, history, config) {
         <thead>
           <tr>
             <th>Data / Hora</th>
-            <th>Ida + Volta</th>
             <th>Só Ida</th>
             <th>Só Volta</th>
-            <th>Soma Separada</th>
+            <th>Soma</th>
             <th>Melhor Total</th>
           </tr>
         </thead>

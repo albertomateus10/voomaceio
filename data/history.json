@@ -200,5 +200,27 @@
       "decolar": null,
       "vaidepromo": null
     }
+  },
+  {
+    "checkedAt": "2026-12-09T11:22:19.150Z",
+    "hourBr": 8,
+    "slot30Br": "08:00",
+    "roundTripBrl": 4929,
+    "roundTripGolBrl": 4929,
+    "outboundBrl": 2896,
+    "outboundGolBrl": 2896,
+    "returnBrl": 1767,
+    "returnGolBrl": 1767,
+    "separateTotalBrl": 4663,
+    "bestTotalBrl": 4663,
+    "bestMode": "Passagens separadas (Só Ida + Só Volta)",
+    "bestSiteId": "google",
+    "siteTotals": {
+      "google": 4663,
+      "kayak": null,
+      "voegol": 4663,
+      "decolar": null,
+      "vaidepromo": null
+    }
   }
 ]

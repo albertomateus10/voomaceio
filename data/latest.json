@@ -1,16 +1,16 @@
 {
-  "checkedAt": "2026-12-13T23:48:40.113Z",
+  "checkedAt": "2026-12-15T11:28:56.183Z",
   "roundTrip": {
     "label": "Ida + Volta Juntos (09/03/2027 → 25/03/2027)",
     "source": "booking_url",
     "bookingUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&hl=pt-BR&gl=BR&curr=BRL",
     "valid": true,
-    "lowestPriceBrl": 4922,
-    "golDirectPriceBrl": 4922,
+    "lowestPriceBrl": 4904,
+    "golDirectPriceBrl": 4904,
     "bookingOptions": [
       {
         "provider": "Gol (Companhia aérea)",
-        "price": 4922
+        "price": 4904
       }
     ]
   },
@@ -33,19 +33,19 @@
     "source": "booking_url",
     "bookingUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTI1IiAKA01DWhIKMjAyNy0wMy0yNRoDR0lHKgJHMzIEMjA3OSIgCgNHSUcSCjIwMjctMDMtMjUaA1BPQSoCRzMyBDIwOTIyAkczagcIARIDTUNacgcIARIDUE9BQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL",
     "valid": true,
-    "lowestPriceBrl": 2027,
-    "golDirectPriceBrl": 2027,
+    "lowestPriceBrl": 2008,
+    "golDirectPriceBrl": 2008,
     "bookingOptions": [
       {
         "provider": "Gol (Companhia aérea)",
-        "price": 2027
+        "price": 2008
       }
     ]
   },
-  "separateTotalBrl": 4923,
-  "separateGolBrl": 4923,
-  "googleBestTotalBrl": 4922,
-  "bestTotalBrl": 4922,
+  "separateTotalBrl": 4904,
+  "separateGolBrl": 4904,
+  "googleBestTotalBrl": 4904,
+  "bestTotalBrl": 4904,
   "bestMode": "Ida + Volta juntos",
   "bestSiteId": "google",
   "bestSiteName": "Google Voos",
@@ -55,10 +55,10 @@
       "id": "google",
       "name": "Google Voos",
       "available": true,
-      "roundTripBrl": 4922,
+      "roundTripBrl": 4904,
       "outboundBrl": 2896,
-      "returnBrl": 2027,
-      "bestTotalBrl": 4922,
+      "returnBrl": 2008,
+      "bestTotalBrl": 4904,
       "bestLabel": "Ida + Volta juntos",
       "url": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaGmYSCjIwMjctMDMtMjUiIAoDTUNaEgoyMDI3LTAzLTI1GgNHSUcqAkczMgQyMDc5IiAKA0dJRxIKMjAyNy0wMy0yNRoDUE9BKgJHMzIEMjA5MjICRzNqBwgBEgNNQ1pyBwgBEgNQT0FAAUgBcAGCAQsI____________AZgBAQ&hl=pt-BR&gl=BR&curr=BRL",
       "outboundUrl": "https://www.google.com/travel/flights/booking?tfs=CBwQAhpmEgoyMDI3LTAzLTA5IiAKA1BPQRIKMjAyNy0wMy0wORoDR1JVKgJHMzIEMTI0MSIgCgNHUlUSCjIwMjctMDMtMDkaA01DWioCRzMyBDE2NjgyAkczagcIARIDUE9BcgcIARIDTUNaQAFIAXABggELCP___________wGYAQI&hl=pt-BR&gl=BR&curr=BRL",
@@ -83,10 +83,10 @@
       "id": "voegol",
       "name": "VoeGOL",
       "available": true,
-      "roundTripBrl": 4922,
+      "roundTripBrl": 4904,
       "outboundBrl": 2896,
-      "returnBrl": 2027,
-      "bestTotalBrl": 4922,
+      "returnBrl": 2008,
+      "bestTotalBrl": 4904,
       "bestLabel": "Ida + Volta juntos",
       "url": "https://b2c.voegol.com.br/compra/busca-parceiros?pv=br&tipo=DF&de=POA&para=MCZ&ida=09-03-2027&volta=25-03-2027&ADT=1&ADL=0&CHD=0&INF=0&voebiz=0",
       "outboundUrl": "https://b2c.voegol.com.br/compra/busca-parceiros?pv=br&tipo=SO&de=POA&para=MCZ&ida=09-03-2027&ADT=1&ADL=0&CHD=0&INF=0&voebiz=0",
@@ -122,5 +122,5 @@
       "note": "Consulta manual no site (1 clique)"
     }
   },
-  "historyCount": 16
+  "historyCount": 17
 }

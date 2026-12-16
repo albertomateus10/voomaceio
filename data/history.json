@@ -332,5 +332,27 @@
       "decolar": null,
       "vaidepromo": null
     }
+  },
+  {
+    "checkedAt": "2026-12-16T05:58:11.950Z",
+    "hourBr": 2,
+    "slot30Br": "02:30",
+    "roundTripBrl": 4665,
+    "roundTripGolBrl": 4665,
+    "outboundBrl": 2436,
+    "outboundGolBrl": 2436,
+    "returnBrl": 2229,
+    "returnGolBrl": 2229,
+    "separateTotalBrl": 4665,
+    "bestTotalBrl": 4665,
+    "bestMode": "Ida + Volta juntos",
+    "bestSiteId": "google",
+    "siteTotals": {
+      "google": 4665,
+      "kayak": null,
+      "voegol": 4665,
+      "decolar": null,
+      "vaidepromo": null
+    }
   }
 ]
